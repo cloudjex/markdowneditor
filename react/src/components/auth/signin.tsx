@@ -18,7 +18,7 @@ function Signin() {
   const [signinError, setSigninError] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<SigninForm>();
 
-  // 0: null, 1: user group select
+  // 0: null, 1: user group select, 2: create group
   const [dialogKind, setDialogKind] = useState(0);
   const [stateGroupId, setStateGroupId] = useState("");
   const [signinWithGroupError, setSigninWithGroupError] = useState("");
