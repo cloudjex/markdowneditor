@@ -8,7 +8,7 @@ function Loading() {
 
   return (
     <Backdrop
-      sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.drawer + 1 })}
+      sx={(theme) => ({ color: '#fff', zIndex: theme.zIndex.modal + 1 })}
       open={loadingStack > 0}
     >
       <CircularProgress color="inherit" />
