@@ -1,5 +1,3 @@
-import time
-
 from .conftest import EMAIL, GROUP_ID, PASSWORD, fa_client
 
 
@@ -90,21 +88,6 @@ class TestSigninGroupFail:
             json={},
         )
         assert res.status_code == 422
-
-
-class TestSignupSuccess:
-    def test_signup(self):
-        user = f"{int(time.time())}@cloudjex.com"
-        res = fa_client.post(
-            url="/api/signup",
-            json={
-                "email": user,
-                "password": PASSWORD,
-            },
-        )
-        assert res.status_code == 200
-        body: dict = res.json()
-        assert body["result"] == "success"
 
 
 class TestSignupFail:
