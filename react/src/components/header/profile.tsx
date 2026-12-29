@@ -1,11 +1,12 @@
 import {
-  Alert, Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, Tooltip
+  Alert, Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, TextField, Tooltip
 } from "@mui/material";
 import { useState } from 'react';
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
 import RequestHandler from "@/lib/request_handler";
-import type { Group, Tree } from "@/lib/types";
+import type { Group, Tree, UpdatePasswordForm } from "@/lib/types";
 import loadingState from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
@@ -47,8 +48,18 @@ function Profile() {
   const [isMenuOpen, setIsMenuOpen] = useState<null | HTMLElement>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteGroupError, setDeleteGroupError] = useState("");
+  const [isUpdatePasswordDialogOpen, setIsUpdatePasswordDialogOpen] = useState(false);
+  const [updatePasswordError, setUpdatePasswordError] = useState("");
+  const [updatePasswordSuccess, setUpdatePasswordSuccess] = useState("");
   const [isDeleteUserDialogOpen, setIsDeleteUserDialogOpen] = useState(false);
   const [deleteUserError, setDeleteUserError] = useState("");
+  const {
+    register: registerPassword,
+    handleSubmit: handlePasswordSubmit,
+    getValues: getPasswordValues,
+    reset: resetPasswordForm,
+    formState: { errors: passwordErrors, isSubmitting: isPasswordSubmitting },
+  } = useForm<UpdatePasswordForm>();
 
   const requests = new RequestHandler(idToken);
   const activeGroupId = getActiveGroupId(idToken);
@@ -86,6 +97,47 @@ function Profile() {
     setIsMenuOpen(null);
     setDeleteGroupError("");
     setIsDeleteDialogOpen(true);
+  }
+
+  function clickUpdatePassword() {
+    setIsMenuOpen(null);
+    setUpdatePasswordError("");
+    setUpdatePasswordSuccess("");
+    resetPasswordForm();
+    setIsUpdatePasswordDialogOpen(true);
+  }
+
+  async function updatePassword(data: UpdatePasswordForm) {
+    setUpdatePasswordError("");
+    setUpdatePasswordSuccess("");
+    setLoading(true);
+
+    try {
+      const res = await requests.put<{ result: string }>(
+        `/api/users/me/password`,
+        {
+          old_password: data.oldPassword,
+          new_password: data.newPassword,
+        },
+      );
+
+      if (res.status !== 200) {
+        setUpdatePasswordError(
+          res.status === 401
+            ? "現在のパスワードが正しくありません。"
+            : "パスワードを変更できませんでした。もう一度お試しください。",
+        );
+        return;
+      }
+
+      resetPasswordForm();
+      setUpdatePasswordSuccess("パスワードを変更しました。");
+    } catch (error) {
+      console.error("update password error", error);
+      setUpdatePasswordError("パスワードを変更できませんでした。もう一度お試しください。");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function confirmDeleteGroup() {
@@ -206,6 +258,9 @@ function Profile() {
         <MenuItem onClick={clickSignout} sx={{ fontSize: "80%" }}>
           サインアウト
         </MenuItem>
+        <MenuItem onClick={clickUpdatePassword} sx={{ fontSize: "80%" }}>
+          パスワードを変更
+        </MenuItem>
         {canDeleteActiveGroup && (
           <MenuItem onClick={clickDeleteGroup} sx={{ fontSize: "80%", color: "error.main" }}>
             User Groupを削除
@@ -216,6 +271,80 @@ function Profile() {
         </MenuItem>
 
       </Menu>
+
+      <Dialog
+        open={isUpdatePasswordDialogOpen}
+        onClose={() => setIsUpdatePasswordDialogOpen(false)}
+      >
+        <form onSubmit={handlePasswordSubmit(updatePassword)}>
+          <DialogTitle>
+            パスワードを変更
+          </DialogTitle>
+
+          <DialogContent>
+            <TextField
+              label="現在のパスワード"
+              type="password"
+              autoComplete="current-password"
+              fullWidth
+              margin="normal"
+              {...registerPassword("oldPassword", {
+                required: "現在のパスワードを入力してください",
+                minLength: { value: 4, message: "4文字以上で入力してください" },
+              })}
+              error={!!passwordErrors.oldPassword}
+              helperText={passwordErrors.oldPassword?.message}
+            />
+            <TextField
+              label="新しいパスワード"
+              type="password"
+              autoComplete="new-password"
+              fullWidth
+              margin="normal"
+              {...registerPassword("newPassword", {
+                required: "新しいパスワードを入力してください",
+                minLength: { value: 4, message: "4文字以上で入力してください" },
+              })}
+              error={!!passwordErrors.newPassword}
+              helperText={passwordErrors.newPassword?.message}
+            />
+            <TextField
+              label="新しいパスワード（確認用）"
+              type="password"
+              autoComplete="new-password"
+              fullWidth
+              margin="normal"
+              {...registerPassword("newPasswordConfirm", {
+                required: "新しいパスワード（確認用）を入力してください",
+                validate: (value) =>
+                  value === getPasswordValues("newPassword") || "パスワードが一致しません",
+              })}
+              error={!!passwordErrors.newPasswordConfirm}
+              helperText={passwordErrors.newPasswordConfirm?.message}
+            />
+
+            {updatePasswordError && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {updatePasswordError}
+              </Alert>
+            )}
+            {updatePasswordSuccess && (
+              <Alert severity="success" sx={{ mt: 2 }}>
+                {updatePasswordSuccess}
+              </Alert>
+            )}
+          </DialogContent>
+
+          <DialogActions>
+            <Button onClick={() => setIsUpdatePasswordDialogOpen(false)}>
+              閉じる
+            </Button>
+            <Button type="submit" autoFocus disabled={isPasswordSubmitting}>
+              変更
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
 
       <Dialog
         open={isDeleteDialogOpen}
