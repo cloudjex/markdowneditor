@@ -17,6 +17,12 @@ export interface SignupForm {
   passwordConfirm: string;
 };
 
+export interface UpdatePasswordForm {
+  oldPassword: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+};
+
 // Object
 export interface IdToken {
   id_token: string;

@@ -44,7 +44,11 @@ class RequestHandler {
     let apiUrl = `${this.apiHost}${url}`;
 
     console.group("API Request", `[${method}]: ${apiUrl}`);
-    console.log("Headers", headers);
+    const loggedHeaders = { ...headers };
+    if (loggedHeaders.Authorization) {
+      loggedHeaders.Authorization = "[REDACTED]";
+    }
+    console.log("Headers", loggedHeaders);
 
     let detail;
     if (method === "GET" || method === "DELETE") {
@@ -60,7 +64,13 @@ class RequestHandler {
         headers,
         body: JSON.stringify(params),
       };
-      console.log("Body", params);
+      const loggedParams = Object.fromEntries(
+        Object.entries(params).map(([key, value]) => [
+          key,
+          /password/i.test(key) ? "[REDACTED]" : value,
+        ]),
+      );
+      console.log("Body", loggedParams);
     }
 
     const res = await fetch(apiUrl, detail);
