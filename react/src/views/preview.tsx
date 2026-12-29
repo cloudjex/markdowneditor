@@ -1,8 +1,8 @@
 import "highlight.js/styles/github-dark.css";
 import "@/css/preview.css";
 
-import { Box } from "@mui/material";
-import { useEffect } from "react";
+import { Alert, Box } from "@mui/material";
+import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useLocation, useParams } from "react-router-dom";
 import rehypeAutoLinkHeading from "rehype-autolink-headings";
@@ -20,6 +20,7 @@ import userStore from "@/store/user_store";
 function Preview() {
   const { idToken, previewText, setPreviewText } = userStore();
   const { setLoading } = loadingState();
+  const [loadError, setLoadError] = useState(false);
 
   const requests = new RequestHandler(idToken);
 
@@ -27,23 +28,41 @@ function Preview() {
   const node_id = useParams<{ node_id: string }>().node_id || "";
 
   useEffect(() => {
+    let active = true;
+
     async function fetchPreview() {
       // the special route previews the editor's unsaved text from the store.
       if (node_id === "state") {
+        setLoadError(false);
         return;
       }
 
       setLoading(true);
+      setLoadError(false);
 
-      const res = await requests.get<Node>(
-        `/api/nodes/${node_id}`,
-      );
+      try {
+        const res = await requests.get<Node>(
+          `/api/nodes/${node_id}`,
+        );
+        if (!active) return;
+        if (!res.ok) {
+          throw new Error("preview request failed");
+        }
+        setPreviewText(res.body.text);
 
-      setLoading(false);
-      setPreviewText(res.body.text);
+      } catch (error) {
+        if (active) {
+          console.error("preview loading error", error);
+          setLoadError(true);
+        }
+
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchPreview();
+    return () => { active = false; };
   }, [node_id]);
 
   // retry anchor scrolling after the markdown has been rendered.
@@ -62,6 +81,7 @@ function Preview() {
     <>
       <title>Preview</title>
 
+      {loadError && <Alert severity="error">プレビューを読み込めませんでした。</Alert>}
       <Box
         id="preview"
         sx={(theme) => ({
@@ -98,7 +118,7 @@ function Preview() {
           ]}
           remarkPlugins={[remarkGmf, remarkEmoji]}
         >
-          {previewText}
+          {loadError ? "" : previewText}
         </ReactMarkdown>
       </Box >
     </>

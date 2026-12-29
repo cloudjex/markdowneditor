@@ -39,7 +39,7 @@ function Signin() {
       { email: data.email, password: data.password }
     );
 
-    if (signinRes.status != 200) {
+    if (!signinRes.ok) {
       setSigninError(true);
       setLoading(false);
       throw new Error("signin error");
@@ -51,7 +51,7 @@ function Signin() {
       `/api/groups`,
     );
 
-    if (userRes.status != 200) {
+    if (!userRes.ok) {
       setSigninError(true);
       setLoading(false);
       throw new Error("get groups error");
@@ -81,7 +81,7 @@ function Signin() {
         { group_id: groupId }
       );
 
-      if (signinRes.status !== 200) {
+      if (!signinRes.ok) {
         setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
         return;
       }
@@ -91,7 +91,7 @@ function Signin() {
         `/api/tree`,
       );
 
-      if (treeRes.status !== 200) {
+      if (!treeRes.ok) {
         setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
         return;
       }
@@ -125,7 +125,7 @@ function Signin() {
         { group_name: name }
       );
 
-      if (res.status !== 200) {
+      if (!res.ok) {
         setCreateGroupError("User Groupを作成できませんでした。入力内容を確認してください。");
         return;
       }

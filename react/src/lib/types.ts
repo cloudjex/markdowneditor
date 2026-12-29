@@ -1,9 +1,13 @@
 // Response
-export interface APIResponse<T> {
+interface APIResponseBase {
   status: number;
   headers: Headers;
-  body: T;
-};
+}
+
+export type APIResponse<T> = APIResponseBase & (
+  | { ok: true; body: T }
+  | { ok: false; body: unknown }
+);
 
 // Form
 export interface SigninForm {

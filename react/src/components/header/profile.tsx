@@ -1,5 +1,5 @@
 import {
-  Alert, Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, TextField, Tooltip
+  Alert, Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, Snackbar, TextField, Tooltip
 } from "@mui/material";
 import { useState } from 'react';
 import { useForm } from "react-hook-form";
@@ -47,6 +47,7 @@ function Profile() {
   const { email, idToken, groups, setGroups, setTree, resetUserState } = userStore();
   const { setLoading } = loadingState();
   const [isMenuOpen, setIsMenuOpen] = useState<null | HTMLElement>(null);
+  const [reloadError, setReloadError] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteGroupError, setDeleteGroupError] = useState("");
   const [isUpdatePasswordDialogOpen, setIsUpdatePasswordDialogOpen] = useState(false);
@@ -72,14 +73,26 @@ function Profile() {
   async function clickReload() {
     setIsMenuOpen(null);
     setLoading(true);
+    setReloadError(false);
 
-    const res = await requests.get<Tree>(
-      `/api/tree`,
-    );
+    try {
+      const res = await requests.get<Tree>(
+        `/api/tree`,
+      );
+      if (!res.ok) {
+        throw new Error("tree request failed");
+      }
 
-    setTree(res.body);
-    setLoading(false);
-    window.location.reload();
+      setTree(res.body);
+      window.location.reload();
+
+    } catch (error) {
+      console.error("tree reload error", error);
+      setReloadError(true);
+
+    } finally {
+      setLoading(false);
+    }
   };
 
   async function clickSignout() {
@@ -221,6 +234,12 @@ function Profile() {
 
   return (
     <>
+      <Snackbar open={reloadError} autoHideDuration={6000} onClose={() => setReloadError(false)}>
+        <Alert severity="error" onClose={() => setReloadError(false)}>
+          ページ一覧を更新できませんでした。
+        </Alert>
+      </Snackbar>
+
       <IconButton
         color="inherit"
         onClick={(event: React.MouseEvent<HTMLElement>) => {

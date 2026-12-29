@@ -34,12 +34,13 @@ function useTreeUpdate(requests: RequestHandler) {
       updated = true;
 
       const res = await requests.get<Tree>("/api/tree");
-      if (res.status !== 200) {
+      if (!res.ok) {
         throw new Error("tree refresh failed");
       }
       setTree(res.body);
       onSuccess();
       return true;
+
     } catch (error) {
       console.error("page update error", error);
       setRequestError(updated
@@ -47,6 +48,7 @@ function useTreeUpdate(requests: RequestHandler) {
         : "操作に失敗しました。もう一度お試しください。");
       setRefreshFailed(updated);
       return false;
+
     } finally {
       setLoading(false);
     }

@@ -75,11 +75,14 @@ class RequestHandler {
     }
 
     const res = await fetch(apiUrl, detail);
-    const result: APIResponse<T> = {
+    const body: unknown = await res.json();
+    const response = {
       status: res.status,
       headers: res.headers,
-      body: await res.json(),
     };
+    const result: APIResponse<T> = res.ok
+      ? { ...response, ok: true, body: body as T }
+      : { ...response, ok: false, body };
 
     console.log("Response", result);
     console.groupEnd();
