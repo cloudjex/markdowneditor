@@ -73,7 +73,6 @@ function Signin() {
     }
 
     setSigninWithGroupError("");
-    setDialogKind(0);
     setLoading(true);
 
     try {
@@ -85,7 +84,6 @@ function Signin() {
 
       if (signinRes.status !== 200) {
         setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
-        setDialogKind(1);
         return;
       }
 
@@ -96,17 +94,16 @@ function Signin() {
 
       if (treeRes.status !== 200) {
         setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
-        setDialogKind(1);
         return;
       }
 
       setIdToken(signinRes.body.id_token);
       setTree(treeRes.body);
+      setDialogKind(0);
       navigate(`/node/${treeRes.body.node_id}`);
     } catch (error) {
       console.error("signin with user group error", error);
       setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
-      setDialogKind(1);
     } finally {
       setLoading(false);
     }
@@ -120,7 +117,6 @@ function Signin() {
     }
 
     setCreateGroupError("");
-    setDialogKind(0);
     setLoading(true);
 
     try {
@@ -132,17 +128,16 @@ function Signin() {
 
       if (res.status !== 200) {
         setCreateGroupError("User Groupを作成できませんでした。入力内容を確認してください。");
-        setDialogKind(2);
         return;
       }
 
       setGroups([...groups, res.body]);
       setStateGroupId(res.body.group_id);
+      setDialogKind(1);
       await signinWithUserGroup(res.body.group_id);
     } catch (error) {
       console.error("create user group error", error);
       setCreateGroupError("User Groupを作成できませんでした。もう一度お試しください。");
-      setDialogKind(2);
     } finally {
       setLoading(false);
     }
