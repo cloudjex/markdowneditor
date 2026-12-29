@@ -25,14 +25,14 @@ function Preview() {
   const requests = new RequestHandler(idToken);
 
   const location = useLocation();
-  const node_id = useParams<{ node_id: string }>().node_id || "";
+  const nodeId = useParams<{ node_id: string }>().node_id || "";
 
   useEffect(() => {
     let active = true;
 
     async function fetchPreview() {
       // the special route previews the editor's unsaved text from the store.
-      if (node_id === "state") {
+      if (nodeId === "state") {
         setLoadError(false);
         return;
       }
@@ -42,7 +42,7 @@ function Preview() {
 
       try {
         const res = await requests.get<Node>(
-          `/api/nodes/${node_id}`,
+          `/api/nodes/${nodeId}`,
         );
         if (!active) return;
         if (!res.ok) {
@@ -63,7 +63,7 @@ function Preview() {
 
     fetchPreview();
     return () => { active = false; };
-  }, [node_id]);
+  }, [nodeId]);
 
   // retry anchor scrolling after the markdown has been rendered.
   useEffect(() => {

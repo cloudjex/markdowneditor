@@ -15,7 +15,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
   const { idToken, setPreviewText } = userStore();
   const { setLoading } = loadingState();
 
-  const [isMenuOpen, setIsMenuOpen] = useState<null | HTMLElement>(null);
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [dialogKind, setDialogKind] = useState<"closed" | "update-label" | "move-page">("closed");
 
   const [labelInput, setLabelInput] = useState({
@@ -49,7 +49,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
     setMoveInput({ parentId: "", isInvalid: false, });
     resetRequestError();
     setDialogKind("closed");
-    setIsMenuOpen(null);
+    setMenuAnchor(null);
   };
 
   async function updateNodeLabel() {
@@ -105,15 +105,15 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
           color="info"
           sx={{ ml: 1 }}
           onClick={(event: React.MouseEvent<HTMLElement>) => {
-            setIsMenuOpen(event.currentTarget);
+            setMenuAnchor(event.currentTarget);
           }}
         >
           <MoreVertIcon />
         </IconButton>
 
         <Menu
-          anchorEl={isMenuOpen}
-          open={Boolean(isMenuOpen)}
+          anchorEl={menuAnchor}
+          open={Boolean(menuAnchor)}
           onClose={() => {
             closeDialog();
           }}
@@ -140,7 +140,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
             sx={{ fontSize: "80%" }}
             onClick={() => {
               setLabelInput({ label: label ?? "", isInvalid: false });
-              setIsMenuOpen(null);
+              setMenuAnchor(null);
               setDialogKind("update-label");
             }}
           >
@@ -149,7 +149,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
           <MenuItem
             sx={{ fontSize: "80%" }}
             onClick={() => {
-              setIsMenuOpen(null);
+              setMenuAnchor(null);
               setDialogKind("move-page");
             }}
             disabled={props.nodeId === props.tree.node_id}

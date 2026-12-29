@@ -8,7 +8,7 @@ import type { Tree } from "@/lib/types";
 
 
 function Sidebar(props: { tree: Tree, nodeId: string }) {
-  const [drawewrOpen, setDrawerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
     <>
@@ -28,7 +28,7 @@ function Sidebar(props: { tree: Tree, nodeId: string }) {
       </IconButton>
 
       <Drawer
-        open={drawewrOpen}
+        open={drawerOpen}
         onClose={(_, reason) => {
           if (reason === 'backdropClick') {
             setDrawerOpen(false);

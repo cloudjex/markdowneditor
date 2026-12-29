@@ -100,9 +100,11 @@ function Signin() {
       setTree(treeRes.body);
       setDialogKind("closed");
       navigate(`/node/${treeRes.body.node_id}`);
+
     } catch (error) {
       console.error("signin with user group error", error);
       setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
+
     } finally {
       setLoading(false);
     }
@@ -134,9 +136,11 @@ function Signin() {
       setStateGroupId(res.body.group_id);
       setDialogKind("select-group");
       await signinWithUserGroup(res.body.group_id);
+
     } catch (error) {
       console.error("create user group error", error);
       setCreateGroupError("User Groupを作成できませんでした。もう一度お試しください。");
+
     } finally {
       setLoading(false);
     }

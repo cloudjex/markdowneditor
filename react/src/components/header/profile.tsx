@@ -46,7 +46,7 @@ function Profile() {
   const navigate = useNavigate();
   const { email, idToken, groups, setGroups, setTree, resetUserState } = userStore();
   const { setLoading } = loadingState();
-  const [isMenuOpen, setIsMenuOpen] = useState<null | HTMLElement>(null);
+  const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [reloadError, setReloadError] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteGroupError, setDeleteGroupError] = useState("");
@@ -71,7 +71,7 @@ function Profile() {
   ) ?? false;
 
   async function clickReload() {
-    setIsMenuOpen(null);
+    setMenuAnchor(null);
     setLoading(true);
     setReloadError(false);
 
@@ -96,7 +96,7 @@ function Profile() {
   };
 
   async function clickSignout() {
-    setIsMenuOpen(null);
+    setMenuAnchor(null);
     setLoading(true);
 
     await requests.post(
@@ -108,13 +108,13 @@ function Profile() {
   };
 
   function clickDeleteGroup() {
-    setIsMenuOpen(null);
+    setMenuAnchor(null);
     setDeleteGroupError("");
     setIsDeleteDialogOpen(true);
   }
 
   function clickUpdatePassword() {
-    setIsMenuOpen(null);
+    setMenuAnchor(null);
     setUpdatePasswordError("");
     setUpdatePasswordSuccess("");
     resetPasswordForm();
@@ -194,7 +194,7 @@ function Profile() {
   }
 
   function clickDeleteUser() {
-    setIsMenuOpen(null);
+    setMenuAnchor(null);
     setDeleteUserError("");
     setIsDeleteUserDialogOpen(true);
   }
@@ -249,7 +249,7 @@ function Profile() {
       <IconButton
         color="inherit"
         onClick={(event: React.MouseEvent<HTMLElement>) => {
-          setIsMenuOpen(event.currentTarget);
+          setMenuAnchor(event.currentTarget);
         }}
         sx={{ position: "absolute", right: 10 }}
       >
@@ -261,10 +261,10 @@ function Profile() {
       </IconButton>
 
       <Menu
-        anchorEl={isMenuOpen}
-        open={Boolean(isMenuOpen)}
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
         onClose={() => {
-          setIsMenuOpen(null);
+          setMenuAnchor(null);
         }}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}

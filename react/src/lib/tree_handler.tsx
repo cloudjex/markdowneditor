@@ -77,12 +77,12 @@ class TreeHandler {
     return result;
   }
 
-  moveNodeList(current_node_id: string): Record<string, string>[] {
+  moveNodeList(currentNodeId: string): Record<string, string>[] {
     const list: Record<string, string>[] = [];
 
     function dfs(node: Tree, parentLabel: string | null) {
       // exclude the current subtree to prevent moving a node beneath itself.
-      if (node.node_id === current_node_id) {
+      if (node.node_id === currentNodeId) {
         return;
       }
 

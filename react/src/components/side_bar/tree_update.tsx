@@ -44,15 +44,15 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
   };
 
   async function clickDeleteContent() {
-    const del_node_id = props.nodeId;
+    const deletedNodeId = props.nodeId;
     // choose the destination before removing the current node from the tree.
-    const parent_node = treeHandler.getParentNode(del_node_id);
-    const next_node_id = parent_node?.node_id || props.tree.node_id;
+    const parentNode = treeHandler.getParentNode(deletedNodeId);
+    const nextNodeId = parentNode?.node_id || props.tree.node_id;
 
     const updated = await updateTree(() => requests.delete(
-      `/api/nodes/${del_node_id}`,
+      `/api/nodes/${deletedNodeId}`,
     ), closeDialog);
-    if (updated) navigate(`/node/${next_node_id}`);
+    if (updated) navigate(`/node/${nextNodeId}`);
   };
 
   return (
