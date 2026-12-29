@@ -7,7 +7,7 @@ from lib.jwt_client import JwtClient
 # Test Accounts
 EMAIL = "test@cloudjex.com"
 PASSWORD = "test"
-GROUP_ID = "a4baa583-f327-47db-a989-0a9e0386f2a2"
+GROUP_ID = "4a27653e-9cae-4aab-8f7f-5b5676f84891"
 
 fa_client = TestClient(app.app)
 
