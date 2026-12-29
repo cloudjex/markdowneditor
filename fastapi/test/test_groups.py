@@ -1,8 +1,13 @@
 import time
+from unittest.mock import Mock, call
 
 import pytest
 
-from .conftest import EMAIL, GROUP_ID, fa_client
+from models.group import Group
+from models.user import User
+from routers import groups as groups_router
+
+from .conftest import EMAIL, GROUP_ID, PASSWORD, fa_client
 
 
 class TestGetGroupsSuccess:
@@ -137,3 +142,45 @@ class TestPostGroupsFail:
             json={},
         )
         assert res.status_code == 422
+
+
+class TestDeleteGroups:
+    def test_delete_group_removes_membership_from_all_users(
+        self, id_token, monkeypatch
+    ):
+        user = User(
+            email=EMAIL,
+            password=PASSWORD,
+            groups=[GROUP_ID],
+            options={"enabled": True, "otp": ""},
+        )
+        other_user = User(
+            email="other@cloudjex.com",
+            password=PASSWORD,
+            groups=[GROUP_ID, "another-group"],
+            options={"enabled": True, "otp": ""},
+        )
+        group = Group(
+            group_id=GROUP_ID,
+            group_name="Shared",
+            users=[
+                Group.User(email=EMAIL, role="admin"),
+                Group.User(email=other_user.email, role="member"),
+            ],
+        )
+        db_client = Mock()
+        db_client.get_group.return_value = group
+        db_client.get_user.side_effect = [user, other_user]
+        db_client.get_nodes.return_value = []
+        monkeypatch.setattr(groups_router, "db_client", db_client)
+
+        res = fa_client.delete(
+            url=f"/api/groups/{GROUP_ID}",
+            headers={"Authorization": id_token},
+        )
+
+        assert res.status_code == 200
+        assert user.groups == []
+        assert other_user.groups == ["another-group"]
+        db_client.put_user.assert_has_calls([call(user), call(other_user)])
+        db_client.delete_group.assert_called_once_with(group)

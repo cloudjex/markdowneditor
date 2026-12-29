@@ -125,8 +125,14 @@ async def func(
     if (not user_in_group) or (user_in_group.role != "admin"):
         raise errors.ForbiddenError
 
-    user.groups.remove(group_id)
-    db_client.put_user(user)
+    for member in group.users:
+        member_user = (
+            user if member.email == user.email else db_client.get_user(member.email)
+        )
+        if member_user and group_id in member_user.groups:
+            member_user.groups.remove(group_id)
+            db_client.put_user(member_user)
+
     db_client.delete_group(group)
 
     nodes = db_client.get_nodes(group_id)
