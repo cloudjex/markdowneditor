@@ -47,6 +47,14 @@ class DynamoDBClient:
             }
         )
 
+    def delete_user(self, user: User) -> None:
+        self._db_client.delete_item(
+            Key={
+                "PK": f"EMAIL#{user.email}",
+                "SK": "USER",
+            }
+        )
+
     ###############################
     # For Group
     ###############################
@@ -113,12 +121,20 @@ class DynamoDBClient:
             )
 
     def get_nodes(self, group_id: str) -> list[Node]:
-        response = self._db_client.query(
-            KeyConditionExpression=(
-                Key("PK").eq(f"GROUP_ID#{group_id}") & Key("SK").begins_with("NODE#")
-            )
+        key_condition = Key("PK").eq(f"GROUP_ID#{group_id}") & Key("SK").begins_with(
+            "NODE#"
         )
-        items = response.get("Items")
+        response = self._db_client.query(KeyConditionExpression=key_condition)
+        items = response.get("Items", [])
+
+        last_evaluated_key = response.get("LastEvaluatedKey")
+        while last_evaluated_key is not None:
+            response = self._db_client.query(
+                KeyConditionExpression=key_condition,
+                ExclusiveStartKey=last_evaluated_key,
+            )
+            items.extend(response.get("Items", []))
+            last_evaluated_key = response.get("LastEvaluatedKey")
 
         nodes = []
         for item in items:
