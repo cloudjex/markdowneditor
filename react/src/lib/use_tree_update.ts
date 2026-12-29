@@ -28,7 +28,7 @@ function useTreeUpdate(requests: RequestHandler) {
 
     try {
       const result = await action();
-      if (result.status !== 200) {
+      if (!result.ok) {
         throw new Error("page update failed");
       }
       updated = true;

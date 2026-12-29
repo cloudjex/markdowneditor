@@ -135,7 +135,7 @@ function Profile() {
         },
       );
 
-      if (res.status !== 200) {
+      if (!res.ok) {
         setUpdatePasswordError(
           res.status === 401
             ? "現在のパスワードが正しくありません。"
@@ -146,9 +146,11 @@ function Profile() {
 
       resetPasswordForm();
       setUpdatePasswordSuccess("パスワードを変更しました。");
+
     } catch (error) {
       console.error("update password error", error);
       setUpdatePasswordError("パスワードを変更できませんでした。もう一度お試しください。");
+
     } finally {
       setLoading(false);
     }
@@ -169,7 +171,7 @@ function Profile() {
         `/api/groups/${activeGroup.group_id}`,
       );
 
-      if (res.status !== 200) {
+      if (!res.ok) {
         setDeleteGroupError("User Groupを削除できませんでした。もう一度お試しください。");
         return;
       }
@@ -177,9 +179,11 @@ function Profile() {
       setGroups(groups.filter((group) => group.group_id !== activeGroup.group_id));
       setIsDeleteDialogOpen(false);
       deleted = true;
+
     } catch (error) {
       console.error("delete user group error", error);
       setDeleteGroupError("User Groupを削除できませんでした。もう一度お試しください。");
+
     } finally {
       setLoading(false);
     }
@@ -212,7 +216,7 @@ function Profile() {
         return;
       }
 
-      if (res.status !== 200) {
+      if (!res.ok) {
         setDeleteUserError("アカウントを削除できませんでした。もう一度お試しください。");
         return;
       }
@@ -220,9 +224,11 @@ function Profile() {
       resetUserState();
       setIsDeleteUserDialogOpen(false);
       deleted = true;
+
     } catch (error) {
       console.error("delete user account error", error);
       setDeleteUserError("アカウントを削除できませんでした。もう一度お試しください。");
+
     } finally {
       setLoading(false);
     }

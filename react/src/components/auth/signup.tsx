@@ -39,7 +39,7 @@ function Signup() {
       { email: data.email, password: data.password }
     );
 
-    if (signupRes.status != 200) {
+    if (!signupRes.ok) {
       setSignupError(true);
       setLoading(false);
       throw new Error("signup error");
@@ -67,16 +67,18 @@ function Signup() {
         { otp: otp, email: email }
       );
 
-      if (verifyRes.status != 200) {
+      if (!verifyRes.ok) {
         setVerifyError(true);
         return;
       }
 
       setOtpDialogOpen(false);
       window.location.reload();
+
     } catch (error) {
       console.error("verify email error", error);
       setVerifyError(true);
+
     } finally {
       setLoading(false);
     }
