@@ -146,7 +146,7 @@ function Profile() {
       return;
     }
 
-    setIsDeleteDialogOpen(false);
+    setDeleteGroupError("");
     setLoading(true);
 
     let deleted = false;
@@ -157,16 +157,15 @@ function Profile() {
 
       if (res.status !== 200) {
         setDeleteGroupError("User Groupを削除できませんでした。もう一度お試しください。");
-        setIsDeleteDialogOpen(true);
         return;
       }
 
       setGroups(groups.filter((group) => group.group_id !== activeGroup.group_id));
+      setIsDeleteDialogOpen(false);
       deleted = true;
     } catch (error) {
       console.error("delete user group error", error);
       setDeleteGroupError("User Groupを削除できませんでした。もう一度お試しください。");
-      setIsDeleteDialogOpen(true);
     } finally {
       setLoading(false);
     }
@@ -183,7 +182,7 @@ function Profile() {
   }
 
   async function confirmDeleteUser() {
-    setIsDeleteUserDialogOpen(false);
+    setDeleteUserError("");
     setLoading(true);
 
     let deleted = false;
@@ -196,22 +195,20 @@ function Profile() {
         setDeleteUserError(
           "共有グループの唯一の管理者であるため削除できません。先に管理者権限を他のメンバーへ移譲してください。",
         );
-        setIsDeleteUserDialogOpen(true);
         return;
       }
 
       if (res.status !== 200) {
         setDeleteUserError("アカウントを削除できませんでした。もう一度お試しください。");
-        setIsDeleteUserDialogOpen(true);
         return;
       }
 
       resetUserState();
+      setIsDeleteUserDialogOpen(false);
       deleted = true;
     } catch (error) {
       console.error("delete user account error", error);
       setDeleteUserError("アカウントを削除できませんでした。もう一度お試しください。");
-      setIsDeleteUserDialogOpen(true);
     } finally {
       setLoading(false);
     }

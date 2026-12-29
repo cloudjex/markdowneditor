@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 import RequestHandler from "@/lib/request_handler";
 import TreeHandler from '@/lib/tree_handler';
-import type { Tree } from "@/lib/types";
+import type { APIResponse, Tree } from "@/lib/types";
 import loadingState from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
@@ -22,56 +22,71 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
   });
   // 0: null, 1: post, 2: del
   const [dialogKind, setDialogKind] = useState(0);
+  const [requestError, setRequestError] = useState("");
+  const [refreshFailed, setRefreshFailed] = useState(false);
 
   const requests = new RequestHandler(idToken);
   const treeHandler = new TreeHandler(props.tree);
 
   function closeDialog() {
     setLabelInput({ label: "", isInvalid: false, });
+    setRequestError("");
+    setRefreshFailed(false);
     setDialogKind(0);
   };
+
+  async function updateTree(action: () => Promise<APIResponse<unknown>>) {
+    setLoading(true);
+    setRequestError("");
+    let updated = false;
+
+    try {
+      const result = await action();
+      if (result.status !== 200) {
+        throw new Error("page update failed");
+      }
+      updated = true;
+
+      const res = await requests.get<Tree>(`/api/tree`);
+      if (res.status !== 200) {
+        throw new Error("tree refresh failed");
+      }
+      setTree(res.body);
+      closeDialog();
+      return true;
+    } catch (error) {
+      console.error("page update error", error);
+      setRequestError(updated
+        ? "操作は完了しましたが、ページ一覧を更新できませんでした。画面をリロードしてください。"
+        : "操作に失敗しました。もう一度お試しください。");
+      setRefreshFailed(updated);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function clickCreateNewContent(label: string) {
     if (!label) {
       setLabelInput({ ...labelInput, isInvalid: true });
-      throw new Error("newContentName is invalid");
+      return;
     };
 
-    closeDialog();
-    setLoading(true);
-
-    await requests.post(
+    await updateTree(() => requests.post(
       `/api/nodes/${props.nodeId}`,
       { label: label, text: "" }
-    );
-
-    const res = await requests.get<Tree>(
-      `/api/tree`,
-    );
-
-    setTree(res.body);
-    setLoading(false);
+    ));
   };
 
   async function clickDeleteContent() {
-    closeDialog();
-    setLoading(true);
-
     const del_node_id = props.nodeId;
     const parent_node = treeHandler.getParentNode(del_node_id);
     const next_node_id = parent_node?.node_id || props.tree.node_id;
 
-    await requests.delete(
+    const updated = await updateTree(() => requests.delete(
       `/api/nodes/${del_node_id}`,
-    );
-
-    const res = await requests.get<Tree>(
-      `/api/tree`,
-    );
-
-    setTree(res.body);
-    setLoading(false);
-    navigate(`/node/${next_node_id}`);
+    ));
+    if (updated) navigate(`/node/${next_node_id}`);
   };
 
   return (
@@ -134,10 +149,12 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
             ラベルを入力してください。
           </Alert>
         }
+        {requestError && <Alert severity="error" sx={{ mx: 3 }}>{requestError}</Alert>}
 
         <DialogActions>
           <Button
             autoFocus
+            disabled={refreshFailed}
             onClick={() => clickCreateNewContent(labelInput.label)}
           >
             OK
@@ -157,8 +174,10 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
           現在のページとその配下のページを削除します。よろしいですか？
         </DialogContent>
 
+        {requestError && <Alert severity="error" sx={{ mx: 3 }}>{requestError}</Alert>}
+
         <DialogActions>
-          <Button autoFocus onClick={clickDeleteContent} sx={{ color: "red" }}>OK</Button>
+          <Button autoFocus onClick={clickDeleteContent} disabled={refreshFailed} sx={{ color: "red" }}>OK</Button>
         </DialogActions>
 
       </Dialog>

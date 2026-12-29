@@ -54,28 +54,32 @@ function Signup() {
   async function verifyEmail(otp: string) {
     if (otp.length === 0) {
       setVerifyError(true);
-      throw new Error("verify error");
+      return;
     }
 
     setLoading(true);
     setVerifyError(false);
 
-    const requests = new RequestHandler();
-    const verifyRes = await requests.post(
-      `/api/signup/verify`,
-      { otp: otp, email: email }
-    );
+    try {
+      const requests = new RequestHandler();
+      const verifyRes = await requests.post(
+        `/api/signup/verify`,
+        { otp: otp, email: email }
+      );
 
-    if (verifyRes.status != 200) {
+      if (verifyRes.status != 200) {
+        setVerifyError(true);
+        return;
+      }
+
+      setOtpDialogOpen(false);
+      window.location.reload();
+    } catch (error) {
+      console.error("verify email error", error);
       setVerifyError(true);
+    } finally {
       setLoading(false);
-      throw new Error("verify error");
     }
-
-    setLoading(false);
-    setOtpDialogOpen(false);
-
-    window.location.reload();
   }
 
   return (

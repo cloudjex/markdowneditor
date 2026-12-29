@@ -5,7 +5,7 @@ import { useState } from 'react';
 import DownloadUtils from '@/lib/download_utils';
 import RequestHandler from "@/lib/request_handler";
 import TreeHandler from '@/lib/tree_handler';
-import type { Tree } from '@/lib/types';
+import type { APIResponse, Tree } from '@/lib/types';
 import loadingState from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
@@ -17,6 +17,8 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
   const [isMenuOpen, setIsMenuOpen] = useState<null | HTMLElement>(null);
   // 0: null, 1: label update, 2: move page
   const [dialogKind, setDialogKind] = useState(0);
+  const [requestError, setRequestError] = useState("");
+  const [refreshFailed, setRefreshFailed] = useState(false);
 
   const [labelInput, setLabelInput] = useState({
     label: "",
@@ -46,52 +48,63 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
   function closeDialog() {
     setLabelInput({ label: "", isInvalid: false, });
     setMoveInput({ parentId: "", isInvalid: false, });
+    setRequestError("");
+    setRefreshFailed(false);
     setDialogKind(0);
     setIsMenuOpen(null);
   };
 
+  async function updateTree(action: () => Promise<APIResponse<unknown>>) {
+    setLoading(true);
+    setRequestError("");
+    let updated = false;
+
+    try {
+      const result = await action();
+      if (result.status !== 200) {
+        throw new Error("page update failed");
+      }
+      updated = true;
+
+      const res = await requests.get<Tree>(`/api/tree`);
+      if (res.status !== 200) {
+        throw new Error("tree refresh failed");
+      }
+      setTree(res.body);
+      closeDialog();
+    } catch (error) {
+      console.error("page update error", error);
+      setRequestError(updated
+        ? "操作は完了しましたが、ページ一覧を更新できませんでした。画面をリロードしてください。"
+        : "操作に失敗しました。もう一度お試しください。");
+      setRefreshFailed(updated);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function updateNodeLabel() {
     if (!labelInput.label) {
       setLabelInput({ ...labelInput, isInvalid: true, });
-      throw new Error("label is invalid");
+      return;
     }
 
-    closeDialog();
-    setLoading(true);
-
-    await requests.put(
+    await updateTree(() => requests.put(
       `/api/nodes/${props.nodeId}`,
       { text: props.text, label: labelInput.label }
-    );
-
-    const res = await requests.get<Tree>(
-      `/api/tree`,
-    );
-
-    setTree(res.body);
-    setLoading(false);
+    ));
   }
 
   async function updateMoveNode() {
     if (!moveInput.parentId) {
       setMoveInput({ ...moveInput, isInvalid: true });
-      throw new Error("destination is invalid");
+      return;
     }
 
-    closeDialog();
-    setLoading(true);
-
-    await requests.put<Tree>(
+    await updateTree(() => requests.put(
       `/api/nodes/move/${props.nodeId}`,
       { parent_id: moveInput.parentId }
-    );
-
-    const res = await requests.get<Tree>(
-      `/api/tree`,
-    );
-
-    setTree(res.body);
-    setLoading(false);
+    ));
   }
 
   return (
@@ -158,6 +171,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
             sx={{ fontSize: "80%" }}
             onClick={() => {
               setLabelInput({ label: label ?? "", isInvalid: false });
+              setIsMenuOpen(null);
               setDialogKind(1);
             }}
           >
@@ -166,6 +180,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
           <MenuItem
             sx={{ fontSize: "80%" }}
             onClick={() => {
+              setIsMenuOpen(null);
               setDialogKind(2);
             }}
             disabled={props.nodeId === props.tree.node_id}
@@ -178,7 +193,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
       </Box>
 
       <Dialog
-        onClose={() => closeDialog()}
+        onClose={closeDialog}
         open={dialogKind == 1}
       >
         <DialogTitle>
@@ -200,10 +215,12 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
             ラベルを入力してください。
           </Alert>
         }
+        {requestError && <Alert severity="error" sx={{ mx: 3 }}>{requestError}</Alert>}
 
         <DialogActions>
           <Button
             autoFocus
+            disabled={refreshFailed}
             onClick={() => updateNodeLabel()}
           >
             OK
@@ -212,7 +229,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
       </Dialog>
 
       <Dialog
-        onClose={() => closeDialog()}
+        onClose={closeDialog}
         open={dialogKind == 2}
       >
         <DialogTitle>
@@ -242,10 +259,12 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
             移動先を選択してください。
           </Alert>
         }
+        {requestError && <Alert severity="error" sx={{ mx: 3 }}>{requestError}</Alert>}
 
         <DialogActions>
           <Button
             autoFocus
+            disabled={refreshFailed}
             onClick={() => updateMoveNode()}
           >
             OK
