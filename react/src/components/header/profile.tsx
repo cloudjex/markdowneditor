@@ -42,11 +42,13 @@ function getActiveGroupId(idToken: string): string | null {
 
 function Profile() {
   const navigate = useNavigate();
-  const { email, idToken, groups, setGroups, setTree } = userStore();
+  const { email, idToken, groups, setGroups, setTree, resetUserState } = userStore();
   const { setLoading } = loadingState();
   const [isMenuOpen, setIsMenuOpen] = useState<null | HTMLElement>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteGroupError, setDeleteGroupError] = useState("");
+  const [isDeleteUserDialogOpen, setIsDeleteUserDialogOpen] = useState(false);
+  const [deleteUserError, setDeleteUserError] = useState("");
 
   const requests = new RequestHandler(idToken);
   const activeGroupId = getActiveGroupId(idToken);
@@ -122,6 +124,51 @@ function Profile() {
     }
   }
 
+  function clickDeleteUser() {
+    setIsMenuOpen(null);
+    setDeleteUserError("");
+    setIsDeleteUserDialogOpen(true);
+  }
+
+  async function confirmDeleteUser() {
+    setIsDeleteUserDialogOpen(false);
+    setLoading(true);
+
+    let deleted = false;
+    try {
+      const res = await requests.delete(
+        `/api/users/me`,
+      );
+
+      if (res.status === 409) {
+        setDeleteUserError(
+          "共有グループの唯一の管理者であるため削除できません。先に管理者権限を他のメンバーへ移譲してください。",
+        );
+        setIsDeleteUserDialogOpen(true);
+        return;
+      }
+
+      if (res.status !== 200) {
+        setDeleteUserError("アカウントを削除できませんでした。もう一度お試しください。");
+        setIsDeleteUserDialogOpen(true);
+        return;
+      }
+
+      resetUserState();
+      deleted = true;
+    } catch (error) {
+      console.error("delete user account error", error);
+      setDeleteUserError("アカウントを削除できませんでした。もう一度お試しください。");
+      setIsDeleteUserDialogOpen(true);
+    } finally {
+      setLoading(false);
+    }
+
+    if (deleted) {
+      navigate("/");
+    }
+  }
+
   return (
     <>
       <IconButton
@@ -164,6 +211,9 @@ function Profile() {
             User Groupを削除
           </MenuItem>
         )}
+        <MenuItem onClick={clickDeleteUser} sx={{ fontSize: "80%", color: "error.main" }}>
+          アカウントを削除
+        </MenuItem>
 
       </Menu>
 
@@ -192,6 +242,36 @@ function Profile() {
             キャンセル
           </Button>
           <Button color="error" autoFocus onClick={confirmDeleteGroup} disabled={!activeGroup}>
+            削除
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={isDeleteUserDialogOpen}
+        onClose={() => setIsDeleteUserDialogOpen(false)}
+      >
+        <DialogTitle>
+          アカウントを削除
+        </DialogTitle>
+
+        <DialogContent>
+          <DialogContentText>
+            アカウントを削除します。自分だけが所属するUser Groupと配下のページは削除され、共有User Groupからは自分のメンバー情報が削除されます。この操作は取り消せません。
+          </DialogContentText>
+
+          {deleteUserError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {deleteUserError}
+            </Alert>
+          )}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setIsDeleteUserDialogOpen(false)}>
+            キャンセル
+          </Button>
+          <Button color="error" autoFocus onClick={confirmDeleteUser}>
             削除
           </Button>
         </DialogActions>
