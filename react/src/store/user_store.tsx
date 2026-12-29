@@ -6,7 +6,6 @@ import type { Group, Tree } from "@/lib/types";
 
 interface UserState {
   email: string;
-  password: string;
   idToken: string;
   groups: Group[];
   tree: Tree;
@@ -14,7 +13,6 @@ interface UserState {
 
   /* eslint-disable no-unused-vars */
   setEmail: (email: string) => void;
-  setPassword: (password: string) => void;
   setIdToken: (idToken: string) => void;
   setGroups: (groups: Group[]) => void;
   setTree: (tree: Tree) => void;
@@ -26,14 +24,12 @@ interface UserState {
 const userStore = create<UserState>()(
   persist((set) => ({
     email: "",
-    password: "",
     idToken: "",
     groups: [],
     tree: { children: [], node_id: "", label: "" },
     previewText: "",
 
     setEmail: (email: string): void => { set({ email }); },
-    setPassword: (password: string): void => { set({ password }); },
     setIdToken: (idToken: string): void => { set({ idToken: idToken }); },
     setGroups: (groups: Group[]): void => { set({ groups: groups }); },
     setTree: (tree: Tree): void => { set({ tree: tree }); },
@@ -41,7 +37,6 @@ const userStore = create<UserState>()(
 
     resetUserState: () => set({
       email: "",
-      password: "",
       idToken: "",
       groups: [],
       tree: { children: [], node_id: "", label: "" },

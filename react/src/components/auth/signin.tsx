@@ -18,8 +18,7 @@ function Signin() {
   const [signinError, setSigninError] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<SigninForm>();
 
-  // 0: null, 1: user group select, 2: create group
-  const [dialogKind, setDialogKind] = useState(0);
+  const [dialogKind, setDialogKind] = useState<"closed" | "select-group" | "create-group">("closed");
   const [stateGroupId, setStateGroupId] = useState("");
   const [signinWithGroupError, setSigninWithGroupError] = useState("");
   const [groupName, setGroupName] = useState("");
@@ -46,7 +45,6 @@ function Signin() {
       throw new Error("signin error");
     };
 
-    // fetch the tree with the group-scoped token before committing it to the store.
     requests.idToken = signinRes.body.id_token;
 
     const userRes = await requests.get<Group[]>(
@@ -64,7 +62,7 @@ function Signin() {
     setStateGroupId(userRes.body[0]?.group_id ?? "");
     setIdToken(signinRes.body.id_token);
     setEmail(data.email);
-    setDialogKind(1);
+    setDialogKind("select-group");
   };
 
   async function signinWithUserGroup(groupId: string) {
@@ -100,7 +98,7 @@ function Signin() {
 
       setIdToken(signinRes.body.id_token);
       setTree(treeRes.body);
-      setDialogKind(0);
+      setDialogKind("closed");
       navigate(`/node/${treeRes.body.node_id}`);
     } catch (error) {
       console.error("signin with user group error", error);
@@ -134,7 +132,7 @@ function Signin() {
 
       setGroups([...groups, res.body]);
       setStateGroupId(res.body.group_id);
-      setDialogKind(1);
+      setDialogKind("select-group");
       await signinWithUserGroup(res.body.group_id);
     } catch (error) {
       console.error("create user group error", error);
@@ -186,7 +184,7 @@ function Signin() {
         )}
       </form>
 
-      <Dialog onClose={() => setDialogKind(0)} open={dialogKind == 1}>
+      <Dialog onClose={() => setDialogKind("closed")} open={dialogKind === "select-group"}>
         <DialogTitle>
           {groups.length > 0
             ? "User Groupを選択してください"
@@ -220,7 +218,7 @@ function Signin() {
             onClick={() => {
               setGroupName("");
               setCreateGroupError("");
-              setDialogKind(2);
+              setDialogKind("create-group");
             }}
           >
             新しいUser Groupを作成
@@ -237,7 +235,7 @@ function Signin() {
 
       </Dialog>
 
-      <Dialog onClose={() => setDialogKind(1)} open={dialogKind == 2} fullWidth>
+      <Dialog onClose={() => setDialogKind("select-group")} open={dialogKind === "create-group"} fullWidth>
         <DialogTitle>
           User Groupを作成
         </DialogTitle>
@@ -260,7 +258,7 @@ function Signin() {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={() => setDialogKind(1)}>
+          <Button onClick={() => setDialogKind("select-group")}>
             キャンセル
           </Button>
           <Button autoFocus onClick={createUserGroup}>

@@ -6,66 +6,30 @@ import { useNavigate } from 'react-router-dom';
 
 import RequestHandler from "@/lib/request_handler";
 import TreeHandler from '@/lib/tree_handler';
-import type { APIResponse, Tree } from "@/lib/types";
-import loadingState from "@/store/loading_store";
+import type { Tree } from "@/lib/types";
+import useTreeUpdate from "@/lib/use_tree_update";
 import userStore from '@/store/user_store';
 
 
 function TreeUpdate(props: { nodeId: string, tree: Tree }) {
   const navigate = useNavigate();
-  const { idToken, setTree } = userStore();
-  const { setLoading } = loadingState();
+  const { idToken } = userStore();
 
   const [labelInput, setLabelInput] = useState({
     label: "",
     isInvalid: false,
   });
-  // 0: null, 1: post, 2: del
-  const [dialogKind, setDialogKind] = useState(0);
-  const [requestError, setRequestError] = useState("");
-  const [refreshFailed, setRefreshFailed] = useState(false);
+  const [dialogKind, setDialogKind] = useState<"closed" | "create" | "delete">("closed");
 
   const requests = new RequestHandler(idToken);
+  const { requestError, refreshFailed, resetRequestError, updateTree } = useTreeUpdate(requests);
   const treeHandler = new TreeHandler(props.tree);
 
   function closeDialog() {
     setLabelInput({ label: "", isInvalid: false, });
-    setRequestError("");
-    setRefreshFailed(false);
-    setDialogKind(0);
+    resetRequestError();
+    setDialogKind("closed");
   };
-
-  async function updateTree(action: () => Promise<APIResponse<unknown>>) {
-    setLoading(true);
-    setRequestError("");
-    // avoid retrying an operation that succeeded when only the tree refresh failed.
-    let updated = false;
-
-    try {
-      const result = await action();
-      if (result.status !== 200) {
-        throw new Error("page update failed");
-      }
-      updated = true;
-
-      const res = await requests.get<Tree>(`/api/tree`);
-      if (res.status !== 200) {
-        throw new Error("tree refresh failed");
-      }
-      setTree(res.body);
-      closeDialog();
-      return true;
-    } catch (error) {
-      console.error("page update error", error);
-      setRequestError(updated
-        ? "操作は完了しましたが、ページ一覧を更新できませんでした。画面をリロードしてください。"
-        : "操作に失敗しました。もう一度お試しください。");
-      setRefreshFailed(updated);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function clickCreateNewContent(label: string) {
     if (!label) {
@@ -76,7 +40,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
     await updateTree(() => requests.post(
       `/api/nodes/${props.nodeId}`,
       { label: label, text: "" }
-    ));
+    ), closeDialog);
   };
 
   async function clickDeleteContent() {
@@ -87,7 +51,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
 
     const updated = await updateTree(() => requests.delete(
       `/api/nodes/${del_node_id}`,
-    ));
+    ), closeDialog);
     if (updated) navigate(`/node/${next_node_id}`);
   };
 
@@ -100,7 +64,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
       }}>
 
         <Button
-          onClick={() => setDialogKind(1)}
+          onClick={() => setDialogKind("create")}
           size="small"
           variant="outlined"
           sx={{ mr: 1 }}
@@ -109,7 +73,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
         </Button>
 
         <Button
-          onClick={() => setDialogKind(2)}
+          onClick={() => setDialogKind("delete")}
           size="small"
           disabled={props.nodeId === props.tree.node_id}
           variant="outlined"
@@ -120,7 +84,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
 
       </Container>
 
-      <Dialog onClose={closeDialog} open={dialogKind == 1}>
+      <Dialog onClose={closeDialog} open={dialogKind === "create"}>
         <DialogTitle>
           ページを作成
         </DialogTitle>
@@ -165,7 +129,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
 
       </Dialog>
 
-      <Dialog onClose={closeDialog} open={dialogKind == 2}>
+      <Dialog onClose={closeDialog} open={dialogKind === "delete"}>
         <DialogTitle>
           ページを削除
         </DialogTitle>
