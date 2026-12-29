@@ -35,6 +35,7 @@ class SmtpClient:
         pass
 
     def send(self, recipient: str, subject: str, body: str) -> None:
+        # allow local operation without SMTP credentials, but skip email delivery.
         if not (
             config.SMTP_FROM
             and config.SMTP_HOST

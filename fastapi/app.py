@@ -22,7 +22,7 @@ app.add_middleware(
 handler = Mangum(app)
 
 
-# =============== Middleware ===============
+# =============== middleware ===============
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
@@ -52,6 +52,7 @@ async def __log(request: Request, call_next):
 
     response: Response = await call_next(request)
 
+    # reading the response stream consumes it, so rebuild the response below.
     resp_body = b"".join([chunk async for chunk in response.body_iterator])
     resp_text = resp_body.decode("utf-8")
 
@@ -78,7 +79,7 @@ async def __log(request: Request, call_next):
     )
 
 
-# =============== Exception Hander ===============
+# =============== exception handler ===============
 @app.exception_handler(errors.BadRequestError)
 async def exception_handler(_, exc: errors.BadRequestError):
     return JSONResponse(status_code=400, content={"detail": exc.error_code})

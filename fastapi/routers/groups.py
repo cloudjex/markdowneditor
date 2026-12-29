@@ -85,6 +85,7 @@ async def func(
     user = db_client.get_user(jwt.email)
     user.groups.append(group_id)
 
+    # each new group starts with a root node for its page tree.
     default_node = Node(
         group_id=group_id,
         node_id=str(uuid4()),
@@ -125,6 +126,7 @@ async def func(
     if (not user_in_group) or (user_in_group.role != "admin"):
         raise errors.ForbiddenError
 
+    # remove the group from each user's membership list before deleting it.
     for member in group.users:
         member_user = (
             user if member.email == user.email else db_client.get_user(member.email)

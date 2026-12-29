@@ -14,7 +14,7 @@ SMTP_PORT = 587
 SMTP_USER = "resend"
 SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD")
 
-# For API Document
+# for API documentation
 RES_400 = {"description": "BadRequest Error"}
 RES_401 = {"description": "Unauthorized Error"}
 RES_403 = {"description": "Forbidden Error"}

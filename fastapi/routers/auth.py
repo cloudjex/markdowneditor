@@ -59,6 +59,7 @@ async def func(
     if not user or not group:
         raise errors.UnauthorizedError
 
+    # membership is stored on both records; require both sides to agree.
     if not user.options.enabled or not any(req.group_id == g for g in user.groups):
         raise errors.UnauthorizedError
 
@@ -85,6 +86,7 @@ async def func(
     if (user is not None) and (user.options.enabled is True):
         raise errors.ConflictError
 
+    # unverified signup can be replaced to issue a fresh verification code.
     user = User(
         email=req.email,
         password=BcryptClient().hash(req.password),

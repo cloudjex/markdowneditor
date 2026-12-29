@@ -14,7 +14,7 @@ class DynamoDBClient:
         self._db_client = self._resource.Table(config.TABLE_NAME)
 
     ###############################
-    # For User
+    # for user
     ###############################
     def get_user(self, email: str) -> User | None:
         response = self._db_client.get_item(
@@ -56,7 +56,7 @@ class DynamoDBClient:
         )
 
     ###############################
-    # For Group
+    # for group
     ###############################
     def get_group(self, group_id: str) -> Group | None:
         response = self._db_client.get_item(
@@ -96,7 +96,7 @@ class DynamoDBClient:
         )
 
     ###############################
-    # For Node
+    # for node
     ###############################
     def get_node(self, group_id: str, node_id: str) -> Node | None:
         response = self._db_client.get_item(
@@ -127,6 +127,7 @@ class DynamoDBClient:
         response = self._db_client.query(KeyConditionExpression=key_condition)
         items = response.get("Items", [])
 
+        # query may return only part of the group, so follow every page.
         last_evaluated_key = response.get("LastEvaluatedKey")
         while last_evaluated_key is not None:
             response = self._db_client.query(

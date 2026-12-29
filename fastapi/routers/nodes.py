@@ -179,7 +179,7 @@ async def func(
     if root_node.node_id == node_id:
         raise errors.BadRequestError
 
-    # can not move to child node
+    # moving beneath a descendant would create a cycle in the tree.
     childs = nodes_handler.children_ids_recursive(node_id)
     for i in childs:
         if i.node_id == req.parent_id:

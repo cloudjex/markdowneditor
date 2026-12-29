@@ -10,6 +10,7 @@ from models.jwt import JwtClaim
 
 class JwtClient:
     def encode(self, email: str, group_id: str = "") -> str:
+        # an empty group ID represents a user session before group selection.
         claim = {
             "email": email,
             "group_id": group_id,

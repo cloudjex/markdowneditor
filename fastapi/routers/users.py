@@ -27,6 +27,7 @@ async def func(
     jwt: JwtClaim = Depends(JwtClient().verify),
 ):
     user = db_client.get_user(jwt.email)
+    # mask the stored hash before returning the user model in the API response.
     user.password = "*****"
     return user
 
@@ -75,6 +76,7 @@ async def func(
     groups_to_update: list[tuple[Group, list[Group.User]]] = []
     groups_to_delete: list[Group] = []
 
+    # validate all groups before writing anything, and process duplicate IDs once.
     for group_id in dict.fromkeys(user.groups):
         group = db_client.get_group(group_id)
         if group is None:
@@ -88,6 +90,7 @@ async def func(
         ]
 
         if remaining_users:
+            # prevent the only administrator from leaving a shared group.
             is_only_admin = any(
                 member.role == "admin" for member in user_memberships
             ) and not any(member.role == "admin" for member in remaining_users)
@@ -99,6 +102,7 @@ async def func(
         else:
             groups_to_delete.append(group)
 
+    # fetch nodes for groups that will become empty before applying the changes.
     groups_with_nodes: list[tuple[Group, list[Node]]] = [
         (group, db_client.get_nodes(group.group_id)) for group in groups_to_delete
     ]

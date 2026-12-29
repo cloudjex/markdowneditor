@@ -17,14 +17,13 @@ class NodesHandler:
         }
 
     def get_root(self) -> Node:
-        # all node ids
         all_ids = set(self._node_map.keys())
 
-        # node ids (node have parent node)
         child_ids = set()
         for node in self._node_map.values():
             child_ids.update(node.children_ids)
 
+        # valid tree has one root: the node not referenced by any parent.
         root_ids = all_ids - child_ids
         root_id = next(iter(root_ids))
         return self._node_map[root_id]
@@ -39,6 +38,7 @@ class NodesHandler:
     def children_ids_recursive(self, node_id: str) -> list[Node]:
         ret = []
 
+        # collect descendants in depth-first order without including the starting node.
         def dfs(node_id: str):
             node = self._node_map[node_id]
             for child_id in node.children_ids:

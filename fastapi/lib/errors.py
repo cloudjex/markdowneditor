@@ -3,6 +3,7 @@ import inspect
 
 class BaseExceptionClass(Exception):
     def __init__(self):
+        # use the caller's location to identify where the API error originated.
         frame = inspect.stack()[1]
 
         self.error_code = f"{frame.filename}.{frame.function}#{frame.lineno}"
