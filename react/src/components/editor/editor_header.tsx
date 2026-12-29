@@ -157,6 +157,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
           <MenuItem
             sx={{ fontSize: "80%" }}
             onClick={() => {
+              setLabelInput({ label: label ?? "", isInvalid: false });
               setDialogKind(1);
             }}
           >
