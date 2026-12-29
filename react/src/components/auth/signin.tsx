@@ -46,6 +46,7 @@ function Signin() {
       throw new Error("signin error");
     };
 
+    // fetch the tree with the group-scoped token before committing it to the store.
     requests.idToken = signinRes.body.id_token;
 
     const userRes = await requests.get<Group[]>(

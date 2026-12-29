@@ -57,6 +57,7 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
   async function updateTree(action: () => Promise<APIResponse<unknown>>) {
     setLoading(true);
     setRequestError("");
+    // distinguish a failed update from a successful update with a stale tree.
     let updated = false;
 
     try {

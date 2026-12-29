@@ -18,6 +18,7 @@ function getActiveGroupId(idToken: string): string | null {
   }
 
   try {
+    // decode the base64url payload for display; this does not verify the token.
     const base64Payload = encodedPayload
       .replace(/-/g, "+")
       .replace(/_/g, "/")

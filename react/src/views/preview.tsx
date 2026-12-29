@@ -28,6 +28,7 @@ function Preview() {
 
   useEffect(() => {
     async function fetchPreview() {
+      // the special route previews the editor's unsaved text from the store.
       if (node_id === "state") {
         return;
       }
@@ -45,6 +46,7 @@ function Preview() {
     fetchPreview();
   }, [node_id]);
 
+  // retry anchor scrolling after the markdown has been rendered.
   useEffect(() => {
     if (location.hash) {
       const id = location.hash.replace("#", "");

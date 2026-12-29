@@ -13,6 +13,7 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
 
   const treeHandler = new TreeHandler(props.tree);
   const parents = treeHandler.getParentNodeIds(props.nodeId);
+  // keep the selected node visible while preserving manually expanded branches.
   const displayedExpanded = [
     ...new Set([props.tree.node_id, ...expandedItems, ...parents]),
   ];

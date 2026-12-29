@@ -44,6 +44,7 @@ class RequestHandler {
     let apiUrl = `${this.apiHost}${url}`;
 
     console.group("API Request", `[${method}]: ${apiUrl}`);
+    // redact only the logged copy so the authorization header still reaches the API.
     const loggedHeaders = { ...headers };
     if (loggedHeaders.Authorization) {
       loggedHeaders.Authorization = "[REDACTED]";

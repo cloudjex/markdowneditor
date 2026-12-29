@@ -55,6 +55,7 @@ class TreeHandler {
       }
     }
 
+    // ancestors were collected from the node upward; breadcrumbs need root-first order.
     return result.reverse();
   }
 
@@ -80,6 +81,7 @@ class TreeHandler {
     const list: Record<string, string>[] = [];
 
     function dfs(node: Tree, parentLabel: string | null) {
+      // exclude the current subtree to prevent moving a node beneath itself.
       if (node.node_id === current_node_id) {
         return;
       }

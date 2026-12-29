@@ -38,6 +38,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
   async function updateTree(action: () => Promise<APIResponse<unknown>>) {
     setLoading(true);
     setRequestError("");
+    // avoid retrying an operation that succeeded when only the tree refresh failed.
     let updated = false;
 
     try {
@@ -80,6 +81,7 @@ function TreeUpdate(props: { nodeId: string, tree: Tree }) {
 
   async function clickDeleteContent() {
     const del_node_id = props.nodeId;
+    // choose the destination before removing the current node from the tree.
     const parent_node = treeHandler.getParentNode(del_node_id);
     const next_node_id = parent_node?.node_id || props.tree.node_id;
 

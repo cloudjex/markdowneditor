@@ -7,6 +7,7 @@ class DownloadUtils {
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
+    // release the temporary object URL after starting the download.
     URL.revokeObjectURL(url);
   };
 

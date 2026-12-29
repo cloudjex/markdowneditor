@@ -17,6 +17,7 @@ const loadingState = create<LoadingState>()(
       loadingStack: 0,
 
       setLoading: (loading: boolean) => {set((state) => {
+          // count overlapping operations so one completion does not hide another.
           const stack = loading
             ? state.loadingStack + 1
             : state.loadingStack - 1;
