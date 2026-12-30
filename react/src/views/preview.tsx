@@ -79,7 +79,7 @@ function Preview() {
 
   return (
     <>
-      <title>Preview</title>
+      <title>プレビュー | cloudjex.com</title>
 
       {loadError && <Alert severity="error">プレビューを読み込めませんでした。</Alert>}
       <Box
