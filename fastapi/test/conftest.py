@@ -1,4 +1,14 @@
+import os
+
 import pytest
+from botocore.client import BaseClient
+
+from .dynamodb_pacing import DynamoDBWritePacer, pace_dynamodb_writes
+
+# Routers create clients at import time; preserve any explicitly configured retry settings.
+# AWS_MAX_ATTEMPTS includes the initial request.
+os.environ.setdefault("AWS_RETRY_MODE", "standard")
+os.environ.setdefault("AWS_MAX_ATTEMPTS", "8")
 
 import app
 from fastapi.testclient import TestClient
@@ -10,6 +20,19 @@ PASSWORD = "test"
 GROUP_ID = "4a27653e-9cae-4aab-8f7f-5b5676f84891"
 
 fa_client = TestClient(app.app)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def pace_dynamodb_writes_for_tests():
+    # Patch all existing and future botocore clients only for this test session.
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        # Patch the _make_api_call method of all botocore clients to pace DynamoDB writes.
+        monkeypatch.setattr(
+            BaseClient,
+            "_make_api_call",
+            pace_dynamodb_writes(BaseClient._make_api_call, DynamoDBWritePacer()),
+        )
+        yield
 
 
 @pytest.fixture(scope="session")
