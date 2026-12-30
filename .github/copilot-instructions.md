@@ -1,5 +1,4 @@
 # Copilot Instructions
-
 このファイルには、GitHub Copilot が このリポジトリで効果的に支援するためのガイドラインが含まれています。
 
 ## プロジェクト概要
