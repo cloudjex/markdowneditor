@@ -17,8 +17,7 @@
   - Resendを利用
 - DNS/カスタムドメイン
   - お名前.comを使用
-
-詳細: `markdowneditor/README.md`
+- その他: `markdowneditor/README.md`
 
 ## コーディング規約
 - 共通

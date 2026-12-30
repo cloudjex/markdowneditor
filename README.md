@@ -69,16 +69,29 @@ NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格�
 | children_ids | array | children node ids     |              |
 
 ## For Developer
-FastAPI in local
+FastAPI
 ```sh
+# prepare FastAPI environment
 cd ./fastapi
 pip install -r requirements.txt
+
+# start FastAPI local server
 uvicorn app:app --reload
+
+# format FastAPI code
+pip install black isort
+black .; isort .
 ```
 
-React in local
+React
 ```sh
+# prepare React environment
 cd ./react
 npm i
+
+# start React local server
 npm run dev
+
+# format React code
+npm run lint
 ```
