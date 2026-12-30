@@ -12,7 +12,7 @@ function Node() {
 
   return (
     <>
-      <title>Main</title>
+      <title>編集 | cloudjex.com</title>
       <Header tree={tree} nodeId={nodeId} />
 
       <Container sx={{ mt: 2 }}>

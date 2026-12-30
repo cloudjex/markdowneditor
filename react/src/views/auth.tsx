@@ -1,4 +1,4 @@
-import { Box, Container, Tab, Tabs } from "@mui/material";
+import { Box, Container, Paper, Tab, Tabs, Typography } from "@mui/material";
 import { useState } from "react";
 
 import Signin from "@/components/auth/signin";
@@ -11,45 +11,61 @@ function Auth() {
 
   return (
     <>
-      <title>Top</title>
+      <title>ログイン | cloudjex.com</title>
       <Header />
 
-      <Tabs
-        value={tab}
-        onChange={() => { setTab(tab === 0 ? 1 : 0); }}
-        centered
-        sx={(theme) => ({
-          marginTop: 3,
-
-          [theme.breakpoints.down("sm")]: {
-            marginTop: 5
-          }
-        })}
+      <Box
+        component="main"
+        sx={{
+          minHeight: { xs: "calc(100vh - 56px)", sm: "calc(100vh - 64px)" },
+          boxSizing: "border-box",
+          display: "flex",
+          alignItems: "center",
+          py: { xs: 2, sm: 3 },
+          background: "linear-gradient(135deg, #f7f9fc 0%, #edf3fa 100%)",
+        }}
       >
-        <Tab label="Sign In" />
-        <Tab label="Sign Up" />
-      </Tabs >
+        <Container maxWidth="xs">
+          <Paper
+            elevation={0}
+            sx={{
+              px: { xs: 3, sm: 4 },
+              py: { xs: 2, sm: 3 },
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: 4,
+              boxShadow: "0 20px 50px rgba(15, 23, 42, 0.08)",
+              "& .MuiFormControl-marginNormal": { mt: 1, mb: 0.5 },
+              '& button[type="submit"]': { mt: 2 },
+            }}
+          >
+            <Box sx={{ mb: 2, textAlign: "center" }}>
+              <Typography component="h1" variant="h4" sx={{ fontWeight: 700, letterSpacing: -0.5 }}>
+                Markdown Editor
+              </Typography>
+            </Box>
 
-      <Container
-        maxWidth="xs"
-        sx={(theme) => ({
-          marginTop: 3,
-          border: "1px solid #ddd",
-          borderRadius: "10px",
-          padding: "15px",
+            <Tabs
+              value={tab}
+              onChange={(_, value: number) => setTab(value)}
+              variant="fullWidth"
+              aria-label="認証方法を選択"
+              sx={{ mb: 1 }}
+            >
+              <Tab label="ログイン" id="auth-tab-0" aria-controls="auth-panel-0" />
+              <Tab label="新規登録" id="auth-tab-1" aria-controls="auth-panel-1" />
+            </Tabs>
 
-          [theme.breakpoints.down("sm")]: {
-            marginTop: 5,
-            width: "80%",
-          },
-        })}
-      >
-
-        <Box>
-          {tab === 0 ? <Signin /> : <Signup />}
-        </Box>
-
-      </Container>
+            <Box
+              role="tabpanel"
+              id={`auth-panel-${tab}`}
+              aria-labelledby={`auth-tab-${tab}`}
+            >
+              {tab === 0 ? <Signin /> : <Signup />}
+            </Box>
+          </Paper>
+        </Container>
+      </Box>
     </>
   );
 };

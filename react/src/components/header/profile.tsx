@@ -251,7 +251,7 @@ function Profile() {
         onClick={(event: React.MouseEvent<HTMLElement>) => {
           setMenuAnchor(event.currentTarget);
         }}
-        sx={{ position: "absolute", right: 10 }}
+        sx={{ ml: "auto" }}
       >
 
         <Tooltip title={`Sign In: ${email}`}>

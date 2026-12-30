@@ -1,5 +1,5 @@
 import {
-  Alert, Button, Container, Dialog, DialogActions, DialogContent, DialogTitle, InputLabel, MenuItem, Select, TextField
+  Alert, Button, Container, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, TextField
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -197,7 +197,6 @@ function Signin() {
 
         {groups.length > 0 && (
           <Container>
-            <InputLabel>User Group</InputLabel>
             <Select
               value={stateGroupId}
               label="User Group"
