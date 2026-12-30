@@ -17,7 +17,7 @@
   - Resendを利用
 - DNS/カスタムドメイン
   - お名前.comを使用
-- その他: `markdowneditor/README.md`
+- その他: `cloudjex/README.md`
 
 ## コーディング規約
 - 共通
@@ -44,7 +44,7 @@
     - Any型の使用は避け、必要な場合は適切な型定義を行う
 
 ## Project管理
-- タスク管理はGitHub Projectsの`markdowneditor pj`を使用
+- タスク管理はGitHub Projectsの`cloudjex pj`を使用
 - タスクはissueとして作成し、Backlogカラムに配置
 
 ## ブランチ戦略
