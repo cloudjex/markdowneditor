@@ -7,7 +7,7 @@
 - バックエンド
   - API Gatewayを介してHTTPリクエストを処理
   - Lambda上でFastAPIを実行
-  - API仕様書: https://api.cloudjex.com/docs
+  - API仕様書: https://md-api.cloudjex.com/docs
 - フロントエンド
   - AWS S3をホスティングに使用
   - CloudFrontをCDNとして利用

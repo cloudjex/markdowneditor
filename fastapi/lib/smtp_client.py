@@ -10,7 +10,7 @@ HTML = """
   <body style="background:#f7f7f7; padding:20px;">
     <div style="background:#fff; padding:20px; border-radius:6px;">
       <h3 style="margin:0 0 15px;">
-        From <a href="https://www.cloudjex.com" style="color:#8eb8eb; text-decoration:none;">cloudjex.com</a>
+        From <a href="{app_url}" style="color:#8eb8eb; text-decoration:none;">cloudjex.com</a>
       </h3>
 
       <p style="margin:0 0 20px; color:#555; font-size:15px;">
@@ -46,7 +46,7 @@ class SmtpClient:
             print(f"Warning: SMTP is not configured. Can't send email to {recipient}.")
             return
 
-        html = HTML.format(title=subject, body=body)
+        html = HTML.format(app_url=config.WEB_APP_URL, title=subject, body=body)
 
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject

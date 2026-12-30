@@ -1,7 +1,7 @@
 variable "project_name" {
-  default     = "cloudjex"
+  default = "cloudjex"
 }
 
 variable "custom_domain" {
-  default     = "www.cloudjex.com"
+  default = "md-ui.cloudjex.com"
 }

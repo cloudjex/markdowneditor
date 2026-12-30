@@ -14,8 +14,8 @@ class JwtClient:
         claim = {
             "email": email,
             "group_id": group_id,
-            "iss": config.APP_URL,
-            "aud": config.APP_URL,
+            "iss": config.API_URL,
+            "aud": config.API_URL,
             "iat": int(time.time()),
             "exp": int(time.time()) + 3600,
         }
@@ -32,8 +32,8 @@ class JwtClient:
                 jwt=id_token.removeprefix("Bearer "),
                 key=config.JWT_KEY,
                 algorithms=["HS256"],
-                audience=config.APP_URL,
-                issuer=config.APP_URL,
+                audience=config.API_URL,
+                issuer=config.API_URL,
                 verify=True,
             )
 

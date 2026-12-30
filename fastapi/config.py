@@ -1,8 +1,11 @@
 import os
 
+# application settings
+WEB_APP_URL = "https://md-ui.cloudjex.com"
+
 # jwt settings
 JWT_KEY = os.environ.get("JWT_KEY", "local.test")
-APP_URL = "www.cloudjex.com"
+API_URL = "md-api.cloudjex.com"
 
 # dynamodb settings
 TABLE_NAME = "cloudjex-table"

@@ -6,8 +6,9 @@
 ## Summary
 - markdown管理アプリ用のPublicRepository
 - Frontend/Backend共にServerless Architectureを使用
-- App URL: https://www.cloudjex.com
-- OpenAPI: https://api.cloudjex.com/docs
+- App URL: https://md-ui.cloudjex.com
+- API URL: https://md-api.cloudjex.com
+  - OpenAPI: https://md-api.cloudjex.com/docs
 
 ## System Overview
 以下のFramework/技術要素を使用

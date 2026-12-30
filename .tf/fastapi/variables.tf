@@ -3,7 +3,7 @@ variable "project_name" {
 }
 
 variable "custom_domain" {
-  default = "api.cloudjex.com"
+  default = "md-api.cloudjex.com"
 }
 
 variable "CLOUDJEX_JWT_KEY" {
