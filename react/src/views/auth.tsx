@@ -17,11 +17,9 @@ function Auth() {
       <Box
         component="main"
         sx={{
-          minHeight: { xs: "calc(100vh - 56px)", sm: "calc(100vh - 64px)" },
-          boxSizing: "border-box",
+          minHeight: { xs: "calc(100vh - 57px)", sm: "calc(100vh - 65px)" },
           display: "flex",
           alignItems: "center",
-          py: { xs: 2, sm: 3 },
           background: "linear-gradient(135deg, #f7f9fc 0%, #edf3fa 100%)",
         }}
       >
@@ -30,16 +28,13 @@ function Auth() {
             elevation={0}
             sx={{
               px: { xs: 3, sm: 4 },
-              py: { xs: 2, sm: 3 },
+              py: { xs: 10, sm: 3 },
               border: "1px solid",
               borderColor: "divider",
               borderRadius: 4,
-              boxShadow: "0 20px 50px rgba(15, 23, 42, 0.08)",
-              "& .MuiFormControl-marginNormal": { mt: 1, mb: 0.5 },
-              '& button[type="submit"]': { mt: 2 },
             }}
           >
-            <Box sx={{ mb: 2, textAlign: "center" }}>
+            <Box sx={{ mb: 1, textAlign: "center" }}>
               <Typography component="h1" variant="h4" sx={{ fontWeight: 700, letterSpacing: -0.5 }}>
                 Markdown Editor
               </Typography>

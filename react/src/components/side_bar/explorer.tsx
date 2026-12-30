@@ -23,21 +23,18 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
   }
 
   return (
-    <>
-      <Box >
-        <RichTreeView
-          sx={{}}
-          items={[props.tree]}
-          getItemId={getItemId}
-          onItemClick={(_, nodeId) => {
-            navigate(`/node/${nodeId}`);
-          }}
-          selectedItems={props.nodeId}
-          expandedItems={displayedExpanded}
-          onExpandedItemsChange={(_, ids) => setExpandedItems(ids)}
-        />
-      </Box>
-    </>
+    <Box>
+      <RichTreeView
+        items={[props.tree]}
+        getItemId={getItemId}
+        onItemClick={(_, nodeId) => {
+          navigate(`/node/${nodeId}`);
+        }}
+        selectedItems={props.nodeId}
+        expandedItems={displayedExpanded}
+        onExpandedItemsChange={(_, ids) => setExpandedItems(ids)}
+      />
+    </Box>
   );
 };
 

@@ -13,7 +13,7 @@ function Header(props: { tree?: Tree, nodeId?: string }) {
       elevation={0}
       sx={{ backgroundColor: "#fff", borderBottom: "1px solid", borderColor: "divider" }}
     >
-      <Toolbar style={{ display: "flex" }}>
+      <Toolbar>
 
         {props.tree && props.nodeId &&
           <Sidebar tree={props.tree} nodeId={props.nodeId} />
