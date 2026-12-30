@@ -1,5 +1,9 @@
+import asyncio
 import os
+import secrets
+import time
 
+import jwt
 import pytest
 from botocore.client import BaseClient
 
@@ -9,8 +13,13 @@ from .dynamodb_pacing import DynamoDBWritePacer, pace_dynamodb_writes
 # AWS_MAX_ATTEMPTS includes the initial request.
 os.environ.setdefault("AWS_RETRY_MODE", "standard")
 os.environ.setdefault("AWS_MAX_ATTEMPTS", "8")
+os.environ["JWT_KEY"] = secrets.token_hex(32)
+
+event_loop = asyncio.new_event_loop()
+asyncio.set_event_loop(event_loop)
 
 import app
+import config
 from fastapi.testclient import TestClient
 from lib.jwt_client import JwtClient
 
@@ -20,6 +29,11 @@ PASSWORD = "test"
 GROUP_ID = "4a27653e-9cae-4aab-8f7f-5b5676f84891"
 
 fa_client = TestClient(app.app)
+
+
+def pytest_unconfigure():
+    event_loop.close()
+    asyncio.set_event_loop(None)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -59,4 +73,15 @@ def user_token():
 @pytest.fixture(scope="session")
 def invalid_id_token():
     # expired token
-    return "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InRlc3RAY2xvdWRqZXguY29tIiwiZ3JvdXBfaWQiOiJhNGJhYTU4My1mMzI3LTQ3ZGItYTk4OS0wYTllMDM4NmYyYTIiLCJpc3MiOiJ3d3cuY2xvdWRqZXguY29tIiwiYXVkIjoid3d3LmNsb3VkamV4LmNvbSIsImlhdCI6MTc3MTMyNDU5MSwiZXhwIjoxNzcxMzI4MTkxfQ.WTr84SqVsspaRLlOD62oZv0JQiwxbC9r0dhEsEbt2Qg"
+    token = jwt.encode(
+        {
+            "email": EMAIL,
+            "group_id": GROUP_ID,
+            "iss": config.APP_URL,
+            "aud": config.APP_URL,
+            "exp": int(time.time()) - 1,
+        },
+        config.JWT_KEY,
+        algorithm="HS256",
+    )
+    return "Bearer " + token
