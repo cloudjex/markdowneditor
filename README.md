@@ -1,4 +1,4 @@
-# MarkdownEditor
+# cloudjex (MarkdownEditor)
 
 ## CICD Status
 [![CICD Workflow](https://github.com/cloudjex/markdowneditor/actions/workflows/cicd.yaml/badge.svg)](https://github.com/cloudjex/markdowneditor/actions/workflows/cicd.yaml)
