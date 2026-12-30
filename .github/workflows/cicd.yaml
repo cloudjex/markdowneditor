@@ -1,3 +1,12 @@
+# GitHub Actions secrets:
+# - CLOUDJEX_JWT_KEY and CLOUDJEX_SMTP_PASSWORD: passed to Terraform as
+#   TF_VAR_CLOUDJEX_JWT_KEY and TF_VAR_CLOUDJEX_SMTP_PASSWORD, then to Lambda
+#   as JWT_KEY and SMTP_PASSWORD.
+# - AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY: AWS credentials for both jobs.
+# Other environment variables:
+# - VITE_API_HOST: loaded from react/.env during the React build.
+# - S3_BUCKET and CLOUDFRONT_ID: populated from Terraform outputs.
+# - GITHUB_OUTPUT: provided by GitHub Actions to publish step outputs.
 name: CICD Workflow
 on:
   push:
