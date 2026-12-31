@@ -2,12 +2,15 @@ from typing import List
 
 from pydantic import BaseModel, EmailStr, Field
 
+from models import last_updated
+
 
 class User(BaseModel):
     email: EmailStr
     password: str = Field(min_length=4, examples=["*****"])
     groups: List[str]
     options: "Options"
+    last_updated: int = Field(**last_updated.pattern)
 
     class Options(BaseModel):
         enabled: bool

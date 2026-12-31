@@ -49,6 +49,7 @@ NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格�
 | ├ otp             | str    |                 | only inactive user has this value              |
 | ├ signin_failures | int    |                 | consecutive sign-in attempts without a success |
 | └ locked_until    | int    |                 | UNIX time until which sign-in is locked        |
+| last_updated      | int    |                 | UNIX time of the last write                    |
 
 ### user group
 | key         | type  | value                 | description           |
@@ -59,6 +60,7 @@ NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格�
 | users       | array |                       | array of user objects |
 | ├ [i].email | str   |                       | email                 |
 | └ [i].role  | str   |                       | `admin` or `member`   |
+| last_updated | int  |                       | UNIX time of the last write |
 
 ### node item
 | key          | type  | value                 | description  |
@@ -68,6 +70,7 @@ NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格�
 | label        | str   |                       |              |
 | text         | str   |                       |              |
 | children_ids | array | children node ids     |              |
+| last_updated | int   |                       | UNIX time of the last write |
 
 ## For Developer
 FastAPI
