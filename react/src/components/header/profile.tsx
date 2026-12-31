@@ -1,12 +1,12 @@
 import {
-  Alert, Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, Snackbar, TextField, Tooltip
+  Alert, Avatar, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, TextField, Tooltip
 } from "@mui/material";
 import { useState } from 'react';
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
 import RequestHandler from "@/lib/request_handler";
-import type { Group, Tree, UpdatePasswordForm } from "@/lib/types";
+import type { Group, UpdatePasswordForm } from "@/lib/types";
 import loadingState from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
@@ -44,10 +44,9 @@ function getActiveGroupId(idToken: string): string | null {
 
 function Profile() {
   const navigate = useNavigate();
-  const { email, idToken, groups, setGroups, setTree, resetUserState } = userStore();
+  const { email, idToken, groups, setGroups, resetUserState } = userStore();
   const { setLoading } = loadingState();
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-  const [reloadError, setReloadError] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deleteGroupError, setDeleteGroupError] = useState("");
   const [isUpdatePasswordDialogOpen, setIsUpdatePasswordDialogOpen] = useState(false);
@@ -69,31 +68,6 @@ function Profile() {
   const canDeleteActiveGroup = activeGroup?.users.some(
     (user) => user.email === email && user.role === "admin",
   ) ?? false;
-
-  async function clickReload() {
-    setMenuAnchor(null);
-    setLoading(true);
-    setReloadError(false);
-
-    try {
-      const res = await requests.get<Tree>(
-        `/api/tree`,
-      );
-      if (!res.ok) {
-        throw new Error("tree request failed");
-      }
-
-      setTree(res.body);
-      window.location.reload();
-
-    } catch (error) {
-      console.error("tree reload error", error);
-      setReloadError(true);
-
-    } finally {
-      setLoading(false);
-    }
-  };
 
   async function clickSignout() {
     setMenuAnchor(null);
@@ -240,12 +214,6 @@ function Profile() {
 
   return (
     <>
-      <Snackbar open={reloadError} autoHideDuration={6000} onClose={() => setReloadError(false)}>
-        <Alert severity="error" onClose={() => setReloadError(false)}>
-          ページ一覧を更新できませんでした。
-        </Alert>
-      </Snackbar>
-
       <IconButton
         color="inherit"
         onClick={(event: React.MouseEvent<HTMLElement>) => {
@@ -275,9 +243,6 @@ function Profile() {
         }}
       >
 
-        <MenuItem onClick={clickReload} sx={{ fontSize: "80%" }}>
-          リロード
-        </MenuItem>
         <MenuItem onClick={clickSignout} sx={{ fontSize: "80%" }}>
           サインアウト
         </MenuItem>

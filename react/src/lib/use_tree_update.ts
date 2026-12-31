@@ -44,7 +44,7 @@ function useTreeUpdate(requests: RequestHandler) {
     } catch (error) {
       console.error("page update error", error);
       setRequestError(updated
-        ? "操作は完了しましたが、ページ一覧を更新できませんでした。画面をリロードしてください。"
+        ? "操作は完了しましたが、ページ一覧を更新できませんでした。サインインし直してください。"
         : "操作に失敗しました。もう一度お試しください。");
       setRefreshFailed(updated);
       return false;
