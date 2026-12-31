@@ -36,8 +36,7 @@ async def func(
         raise errors.UnauthorizedError
 
     # count before checking the password so parallel requests cannot exceed the limit.
-    now = int(time.time())
-    attempts = db_client.count_signin_attempt(req.email, now)
+    attempts = db_client.count_signin_attempt(req.email)
     if attempts is None:
         raise errors.LockedError
 
@@ -49,7 +48,8 @@ async def func(
             raise errors.UnauthorizedError
         else:
             # the counter restarts once the lock expires.
-            db_client.put_signin_state(req.email, 0, now + config.SIGNIN_LOCK_SECONDS)
+            locked_until = int(time.time()) + config.SIGNIN_LOCK_SECONDS
+            db_client.put_signin_state(req.email, 0, locked_until)
             raise errors.LockedError
 
     db_client.put_signin_state(req.email, 0, 0)

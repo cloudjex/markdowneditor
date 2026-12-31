@@ -31,15 +31,6 @@ class UserGroupPost(BaseModel):
     group_name: str = Field(min_length=1)
 
 
-class TreeNodePost(BaseModel):
-    parent_id: str = Field(**pattern)
-    label: str = Field(min_length=1)
-
-
-class TreeNodeLabelPut(BaseModel):
-    label: str = Field(min_length=1)
-
-
 class NodeMovePut(BaseModel):
     parent_id: str = Field(**pattern)
 

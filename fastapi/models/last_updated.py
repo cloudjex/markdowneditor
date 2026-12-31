@@ -1,7 +1,5 @@
 import time
 
-from pydantic import Field
-
 
 def now() -> int:
     return int(time.time())

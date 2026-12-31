@@ -51,7 +51,7 @@ class DynamoDBClient:
             }
         )
 
-    def count_signin_attempt(self, email: str, now: int) -> int | None:
+    def count_signin_attempt(self, email: str) -> int | None:
         """Atomically count a sign-in attempt. Return None while the account is locked."""
         try:
             response = self._db_client.update_item(
@@ -62,7 +62,7 @@ class DynamoDBClient:
                 UpdateExpression="SET #options.signin_failures = #options.signin_failures + :one, last_updated = :now",
                 ConditionExpression="attribute_exists(PK) AND #options.locked_until <= :now",
                 ExpressionAttributeNames={"#options": "options"},
-                ExpressionAttributeValues={":one": 1, ":now": now},
+                ExpressionAttributeValues={":one": 1, ":now": last_updated.now()},
                 ReturnValues="UPDATED_NEW",
             )
         except self._resource.meta.client.exceptions.ConditionalCheckFailedException:
