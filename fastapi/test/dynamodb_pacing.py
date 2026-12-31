@@ -8,7 +8,7 @@ WRITE_OPERATIONS = {
     "BatchWriteItem",
     "TransactWriteItems",
 }
-WRITE_INTERVAL_SECONDS = 1.0
+WRITE_INTERVAL_SECONDS = 0.5
 
 
 class DynamoDBWritePacer:

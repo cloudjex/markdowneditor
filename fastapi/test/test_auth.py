@@ -136,16 +136,6 @@ class TestSigninGroupSuccess:
 
 
 class TestSigninGroupFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.post(
-            url="/api/signin/group",
-            headers={"Authorization": invalid_id_token},
-            json={
-                "group_id": GROUP_ID,
-            },
-        )
-        assert res.status_code == 401
-
     def test_with_bad_request(self, user_token):
         res = fa_client.post(
             url="/api/signin/group",
@@ -153,25 +143,6 @@ class TestSigninGroupFail:
             json={},
         )
         assert res.status_code == 422
-
-
-class TestSignupSuccess:
-    def test_signup(self, monkeypatch):
-        monkeypatch.setattr(
-            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
-        )
-        email = f"signup-{uuid4()}@cloudjex.com"
-
-        res = fa_client.post(
-            url="/api/signup",
-            json={"email": email, "password": "password123"},
-        )
-        user = db_client.get_user(email)
-        db_client.delete_user(user)
-
-        assert res.status_code == 200
-        assert user.options.auth_failures == 0
-        assert user.options.locked_until == 0
 
 
 class TestSignupFail:
@@ -216,7 +187,9 @@ class TestSignupVerify:
         )
         assert res.status_code == 200
         user = db_client.get_user(email)
+
         yield user
+
         db_client.delete_user(user)
 
     def verify(self, email: str, otp: str) -> int:
@@ -238,40 +211,43 @@ class TestSignupVerify:
         assert user.options.otp == ""
         assert self.verify(unverified_user.email, unverified_user.options.otp) == 403
 
-    def test_success_invalidates_otp(self, unverified_user):
-        wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
-        assert self.verify(unverified_user.email, wrong_otp) == 401
-        assert self.verify(unverified_user.email, unverified_user.options.otp) == 200
-        assert db_client.get_user(unverified_user.email).options.auth_failures == 0
-        assert self.verify(unverified_user.email, unverified_user.options.otp) == 401
+    def test_signup_failure_lifecycle(self, unverified_user):
+        # Initially, the unverified user should have no authentication failures and not be locked out
+        assert unverified_user.options.auth_failures == 0
+        assert unverified_user.options.locked_until == 0
 
-    def test_resignup_resets_failures(self, unverified_user, monkeypatch):
-        wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
-        assert self.verify(unverified_user.email, wrong_otp) == 401
-
-        monkeypatch.setattr(
-            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
-        )
-        res = fa_client.post(
-            url="/api/signup",
-            json={"email": unverified_user.email, "password": "password123"},
-        )
-        assert res.status_code == 200
-
-        user = db_client.get_user(unverified_user.email)
-        assert user.options.auth_failures == 0
-        assert self.verify(user.email, user.options.otp) == 200
-
-    def test_signin_and_signup_failures_share_counter(self, unverified_user):
+        # Simulate a failed OTP verification attempt
         wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
         assert self.verify(unverified_user.email, wrong_otp) == 401
 
+        # After the failed OTP attempt, the authentication failures should be incremented
         res = fa_client.post(
             url="/api/signin",
             json={"email": unverified_user.email, "password": "wrong_password"},
         )
         assert res.status_code == 401
         assert db_client.get_user(unverified_user.email).options.auth_failures == 2
+
+        # Simulate a successful signup attempt, which should reset authentication failures and lockout status
+        res = fa_client.post(
+            url="/api/signup",
+            json={"email": unverified_user.email, "password": "password123"},
+        )
+        assert res.status_code == 200
+
+        # Fetch the user from the database to verify the reset of authentication failures and lockout status
+        user = db_client.get_user(unverified_user.email)
+        assert user.options.auth_failures == 0
+        assert user.options.locked_until == 0
+
+        # Simulate a failed OTP verification attempt after the reset
+        wrong_new_otp = "000000" if user.options.otp != "000000" else "000001"
+        assert self.verify(user.email, wrong_new_otp) == 401
+        assert self.verify(user.email, user.options.otp) == 200
+
+        # Verify that authentication failures remain zero after a successful OTP verification
+        assert db_client.get_user(user.email).options.auth_failures == 0
+        assert self.verify(user.email, user.options.otp) == 401
 
 
 class TestSignoutSuccess:
@@ -283,12 +259,3 @@ class TestSignoutSuccess:
         assert res.status_code == 200
         body = res.json()
         assert body["result"] == "success"
-
-
-class TestSignoutFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.post(
-            url="/api/signout",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401

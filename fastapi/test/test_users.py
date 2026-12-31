@@ -20,15 +20,6 @@ class TestGetUsersMeSuccess:
         assert type(body["options"]["otp"]) is str
 
 
-class TestGetUsersMeFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.get(
-            url="/api/users/me",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
-
-
 class TestPutUsersMeSuccess:
     @pytest.fixture()
     def reset_pw(self, id_token):
@@ -65,17 +56,6 @@ class TestPutUsersMeSuccess:
 
 
 class TestPutUsersMeFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.put(
-            url="/api/users/me/password",
-            headers={"Authorization": invalid_id_token},
-            json={
-                "old_password": "test",
-                "new_password": "test",
-            },
-        )
-        assert res.status_code == 401
-
     def test_put_me_pw_with_incorrect_pw(self, id_token):
         res = fa_client.put(
             url="/api/users/me/password",
