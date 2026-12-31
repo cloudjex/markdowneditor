@@ -29,13 +29,22 @@ function getText(node: ReactNode): string {
   return "";
 }
 
-function getAdmonitionKind(children: ReactNode): "note" | "warning" | null {
+type AdmonitionKind = "note" | "tip" | "important" | "warning" | "caution";
+
+const ADMONITION_MARKERS: Record<AdmonitionKind, string> = {
+  note: "[!NOTE]",
+  tip: "[!TIP]",
+  important: "[!IMPORTANT]",
+  warning: "[!WARNING]",
+  caution: "[!CAUTION]",
+};
+
+function getAdmonitionKind(children: ReactNode): AdmonitionKind | null {
   const text = getText(children).trim();
-  if (text.startsWith("[!NOTE]")) {
-    return "note";
-  }
-  if (text.startsWith("[!WARNING]")) {
-    return "warning";
+  for (const [kind, marker] of Object.entries(ADMONITION_MARKERS)) {
+    if (text.startsWith(marker)) {
+      return kind as AdmonitionKind;
+    }
   }
   return null;
 }
@@ -47,8 +56,10 @@ function removeAdmonitionMarker(children: ReactNode): ReactNode {
     }
 
     const text = getText(child.props.children).trim();
-    if (text === "[!NOTE]" || text === "[!WARNING]") {
-      return null;
+    for (const marker of Object.values(ADMONITION_MARKERS)) {
+      if (text === marker) {
+        return null;
+      }
     }
 
     return child;

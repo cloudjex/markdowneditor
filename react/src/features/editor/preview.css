@@ -113,9 +113,24 @@
     background-color: rgb(240, 246, 255);
   }
 
+  .markdown-admonition-tip {
+    border-left: 4px solid rgb(26, 127, 55);
+    background-color: rgb(246, 255, 237);
+  }
+
+  .markdown-admonition-important {
+    border-left: 4px solid rgb(130, 80, 223);
+    background-color: rgb(249, 244, 255);
+  }
+
   .markdown-admonition-warning {
     border-left: 4px solid rgb(154, 103, 0);
     background-color: rgb(255, 248, 230);
+  }
+
+  .markdown-admonition-caution {
+    border-left: 4px solid rgb(207, 34, 46);
+    background-color: rgb(255, 245, 245);
   }
 
   .markdown-admonition-note::before {
@@ -126,11 +141,35 @@
     font-weight: 700;
   }
 
+  .markdown-admonition-tip::before {
+    content: "TIP";
+    display: block;
+    margin-bottom: 6px;
+    color: rgb(26, 127, 55);
+    font-weight: 700;
+  }
+
+  .markdown-admonition-important::before {
+    content: "IMPORTANT";
+    display: block;
+    margin-bottom: 6px;
+    color: rgb(130, 80, 223);
+    font-weight: 700;
+  }
+
   .markdown-admonition-warning::before {
     content: "WARNING";
     display: block;
     margin-bottom: 6px;
     color: rgb(154, 103, 0);
+    font-weight: 700;
+  }
+
+  .markdown-admonition-caution::before {
+    content: "CAUTION";
+    display: block;
+    margin-bottom: 6px;
+    color: rgb(207, 34, 46);
     font-weight: 700;
   }
 }
