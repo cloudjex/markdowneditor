@@ -148,17 +148,18 @@ class TestDeleteGroups:
     def test_delete_group_removes_membership_from_all_users(
         self, id_token, monkeypatch
     ):
+        options = {"enabled": True, "otp": "", "signin_failures": 0, "locked_until": 0}
         user = User(
             email=EMAIL,
             password=PASSWORD,
             groups=[GROUP_ID],
-            options={"enabled": True, "otp": ""},
+            options=options,
         )
         other_user = User(
             email="other@cloudjex.com",
             password=PASSWORD,
             groups=[GROUP_ID, "another-group"],
-            options={"enabled": True, "otp": ""},
+            options=options,
         )
         group = Group(
             group_id=GROUP_ID,

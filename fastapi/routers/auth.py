@@ -115,6 +115,8 @@ async def func(
         options={
             "enabled": False,
             "otp": f"{secrets.randbelow(1000000):06d}",
+            "signin_failures": 0,
+            "locked_until": 0,
         },
     )
 

@@ -62,7 +62,12 @@ class TestSigninLock:
             email=f"lock-{uuid4()}@cloudjex.com",
             password=BcryptClient().hash(PASSWORD),
             groups=[],
-            options={"enabled": True, "otp": ""},
+            options={
+                "enabled": True,
+                "otp": "",
+                "signin_failures": 0,
+                "locked_until": 0,
+            },
         )
         db_client.put_user(user)
         yield user
@@ -148,6 +153,25 @@ class TestSigninGroupFail:
             json={},
         )
         assert res.status_code == 422
+
+
+class TestSignupSuccess:
+    def test_signup(self, monkeypatch):
+        monkeypatch.setattr(
+            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
+        )
+        email = f"signup-{uuid4()}@cloudjex.com"
+
+        res = fa_client.post(
+            url="/api/signup",
+            json={"email": email, "password": "password123"},
+        )
+        user = db_client.get_user(email)
+        db_client.delete_user(user)
+
+        assert res.status_code == 200
+        assert user.options.signin_failures == 0
+        assert user.options.locked_until == 0
 
 
 class TestSignupFail:

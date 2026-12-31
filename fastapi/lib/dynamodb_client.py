@@ -55,10 +55,10 @@ class DynamoDBClient:
                     "PK": f"EMAIL#{email}",
                     "SK": "USER",
                 },
-                UpdateExpression="SET #options.signin_failures = if_not_exists(#options.signin_failures, :zero) + :one",
-                ConditionExpression="attribute_exists(PK) AND (attribute_not_exists(#options.locked_until) OR #options.locked_until <= :now)",
+                UpdateExpression="SET #options.signin_failures = #options.signin_failures + :one",
+                ConditionExpression="attribute_exists(PK) AND #options.locked_until <= :now",
                 ExpressionAttributeNames={"#options": "options"},
-                ExpressionAttributeValues={":zero": 0, ":one": 1, ":now": now},
+                ExpressionAttributeValues={":one": 1, ":now": now},
                 ReturnValues="UPDATED_NEW",
             )
         except self._resource.meta.client.exceptions.ConditionalCheckFailedException:
