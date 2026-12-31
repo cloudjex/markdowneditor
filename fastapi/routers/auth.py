@@ -40,11 +40,11 @@ async def func(
     if attempts is None:
         raise errors.LockedError
 
-    verified = attempts <= config.SIGNIN_MAX_FAILURES and BcryptClient().verify(
+    verified = attempts <= config.AUTH_MAX_FAILURES and BcryptClient().verify(
         req.password, user.password
     )
     if not verified:
-        if attempts < config.SIGNIN_MAX_FAILURES:
+        if attempts < config.AUTH_MAX_FAILURES:
             raise errors.UnauthorizedError
         else:
             # the counter restarts once the lock expires.
@@ -115,7 +115,7 @@ async def func(
         options={
             "enabled": False,
             "otp": f"{secrets.randbelow(1000000):06d}",
-            "signin_failures": 0,
+            "auth_failures": 0,
             "locked_until": 0,
         },
     )
@@ -137,7 +137,9 @@ async def func(
     response_model=Result,
     responses={
         401: config.RES_401,
+        403: config.RES_403,
         404: config.RES_404,
+        409: config.RES_409,
         422: config.RES_422,
     },
 )
@@ -147,14 +149,29 @@ async def func(
     user = db_client.get_user(req.email)
     if not user:
         raise errors.NotFoundError
-
-    if user.options.otp != req.otp:
+    if user.options.auth_failures >= config.AUTH_MAX_FAILURES:
+        raise errors.ForbiddenError
+    if user.options.enabled:
         raise errors.UnauthorizedError
 
-    user.options.enabled = True
-    user.options.otp = ""
+    if user.options.otp != req.otp:
+        failures = db_client.count_signup_failure(
+            req.email,
+            user.options.otp,
+            user.options.auth_failures,
+        )
+        if failures is None:
+            raise errors.ConflictError
+        if failures >= config.AUTH_MAX_FAILURES:
+            raise errors.ForbiddenError
+        raise errors.UnauthorizedError
 
-    db_client.put_user(user)
+    if not db_client.verify_signup(
+        req.email,
+        req.otp,
+        user.options.auth_failures,
+    ):
+        raise errors.ConflictError
 
     return {"result": "success"}
 

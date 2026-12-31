@@ -148,7 +148,12 @@ class TestDeleteGroups:
     def test_delete_group_removes_membership_from_all_users(
         self, id_token, monkeypatch
     ):
-        options = {"enabled": True, "otp": "", "signin_failures": 0, "locked_until": 0}
+        options = {
+            "enabled": True,
+            "otp": "",
+            "auth_failures": 0,
+            "locked_until": 0,
+        }
         user = User(
             email=EMAIL,
             password=PASSWORD,

@@ -65,7 +65,7 @@ class TestSigninLock:
             options={
                 "enabled": True,
                 "otp": "",
-                "signin_failures": 0,
+                "auth_failures": 0,
                 "locked_until": 0,
             },
         )
@@ -81,7 +81,7 @@ class TestSigninLock:
         return res.status_code
 
     def test_lock_after_consecutive_failures(self, lock_user):
-        for _ in range(config.SIGNIN_MAX_FAILURES - 1):
+        for _ in range(config.AUTH_MAX_FAILURES - 1):
             assert self.signin(lock_user.email, "invalid_password") == 401
         assert self.signin(lock_user.email, "invalid_password") == 423
 
@@ -89,10 +89,10 @@ class TestSigninLock:
         assert self.signin(lock_user.email, PASSWORD) == 423
 
     def test_success_resets_failures(self, lock_user):
-        for _ in range(config.SIGNIN_MAX_FAILURES - 1):
+        for _ in range(config.AUTH_MAX_FAILURES - 1):
             assert self.signin(lock_user.email, "invalid_password") == 401
         assert self.signin(lock_user.email, PASSWORD) == 200
-        assert db_client.get_user(lock_user.email).options.signin_failures == 0
+        assert db_client.get_user(lock_user.email).options.auth_failures == 0
         assert self.signin(lock_user.email, "invalid_password") == 401
 
     def test_expired_lock(self, lock_user):
@@ -103,7 +103,7 @@ class TestSigninLock:
 
     def test_attempts_over_limit_skip_password_check(self, lock_user):
         # parallel requests can use up the attempts before the lock is written.
-        db_client.put_signin_state(lock_user.email, config.SIGNIN_MAX_FAILURES, 0)
+        db_client.put_signin_state(lock_user.email, config.AUTH_MAX_FAILURES, 0)
 
         assert self.signin(lock_user.email, PASSWORD) == 423
         assert db_client.get_user(lock_user.email).options.locked_until > time.time()
@@ -170,7 +170,7 @@ class TestSignupSuccess:
         db_client.delete_user(user)
 
         assert res.status_code == 200
-        assert user.options.signin_failures == 0
+        assert user.options.auth_failures == 0
         assert user.options.locked_until == 0
 
 
@@ -201,6 +201,77 @@ class TestSignupFail:
             },
         )
         assert res.status_code == 422
+
+
+class TestSignupVerify:
+    @pytest.fixture
+    def unverified_user(self, monkeypatch):
+        monkeypatch.setattr(
+            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
+        )
+        email = f"verify-{uuid4()}@cloudjex.com"
+        res = fa_client.post(
+            url="/api/signup",
+            json={"email": email, "password": "password123"},
+        )
+        assert res.status_code == 200
+        user = db_client.get_user(email)
+        yield user
+        db_client.delete_user(user)
+
+    def verify(self, email: str, otp: str) -> int:
+        res = fa_client.post(
+            url="/api/signup/verify",
+            json={"email": email, "otp": otp},
+        )
+        return res.status_code
+
+    def test_fifth_failure_invalidates_otp(self, unverified_user):
+        wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
+
+        for _ in range(config.AUTH_MAX_FAILURES - 1):
+            assert self.verify(unverified_user.email, wrong_otp) == 401
+
+        assert self.verify(unverified_user.email, wrong_otp) == 403
+        user = db_client.get_user(unverified_user.email)
+        assert user.options.auth_failures == config.AUTH_MAX_FAILURES
+        assert user.options.otp == ""
+        assert self.verify(unverified_user.email, unverified_user.options.otp) == 403
+
+    def test_success_invalidates_otp(self, unverified_user):
+        wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
+        assert self.verify(unverified_user.email, wrong_otp) == 401
+        assert self.verify(unverified_user.email, unverified_user.options.otp) == 200
+        assert db_client.get_user(unverified_user.email).options.auth_failures == 0
+        assert self.verify(unverified_user.email, unverified_user.options.otp) == 401
+
+    def test_resignup_resets_failures(self, unverified_user, monkeypatch):
+        wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
+        assert self.verify(unverified_user.email, wrong_otp) == 401
+
+        monkeypatch.setattr(
+            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
+        )
+        res = fa_client.post(
+            url="/api/signup",
+            json={"email": unverified_user.email, "password": "password123"},
+        )
+        assert res.status_code == 200
+
+        user = db_client.get_user(unverified_user.email)
+        assert user.options.auth_failures == 0
+        assert self.verify(user.email, user.options.otp) == 200
+
+    def test_signin_and_signup_failures_share_counter(self, unverified_user):
+        wrong_otp = "000000" if unverified_user.options.otp != "000000" else "000001"
+        assert self.verify(unverified_user.email, wrong_otp) == 401
+
+        res = fa_client.post(
+            url="/api/signin",
+            json={"email": unverified_user.email, "password": "wrong_password"},
+        )
+        assert res.status_code == 401
+        assert db_client.get_user(unverified_user.email).options.auth_failures == 2
 
 
 class TestSignoutSuccess:

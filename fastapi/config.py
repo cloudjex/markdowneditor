@@ -5,7 +5,7 @@ JWT_KEY = os.environ.get("JWT_KEY", "local.test")
 APP_URL = "www.cloudjex.com"
 
 # account lock settings
-SIGNIN_MAX_FAILURES = 5
+AUTH_MAX_FAILURES = 5
 SIGNIN_LOCK_SECONDS = 15 * 60
 
 # dynamodb settings
