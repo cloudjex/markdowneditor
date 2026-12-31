@@ -1,4 +1,5 @@
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField } from "@mui/material";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, InputAdornment, TextField, Tooltip } from "@mui/material";
 import { useState } from 'react';
 
 
@@ -15,6 +16,20 @@ interface Props {
 function ConfirmDelete(props: Props) {
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function copyConfirmationText() {
+    if (!props.confirmationText) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(props.confirmationText);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   async function confirm() {
     setError("");
@@ -33,14 +48,40 @@ function ConfirmDelete(props: Props) {
         </DialogContentText>
 
         {props.confirmationText && (
-          <TextField
-            autoFocus
-            fullWidth
-            margin="normal"
-            label={`確認のため「${props.confirmationText}」と入力してください`}
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
-          />
+          <>
+            <TextField
+              fullWidth
+              margin="normal"
+              label="確認文言"
+              value={props.confirmationText}
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <Tooltip title={copied ? "コピーしました" : "確認文言をコピー"}>
+                        <IconButton
+                          aria-label="確認文言をコピー"
+                          onClick={copyConfirmationText}
+                          edge="end"
+                        >
+                          <ContentCopyIcon />
+                        </IconButton>
+                      </Tooltip>
+                    </InputAdornment>
+                  ),
+                },
+              }}
+            />
+            <TextField
+              autoFocus
+              fullWidth
+              margin="normal"
+              label={`確認のため「${props.confirmationText}」と入力してください`}
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+            />
+          </>
         )}
 
         {error && (
