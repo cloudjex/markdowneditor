@@ -3,8 +3,7 @@ import "@/features/editor/preview.css";
 
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { Box, IconButton, Tooltip } from "@mui/material";
-import { Children, isValidElement, type ComponentProps, type ReactNode } from "react";
-import { useState } from "react";
+import { Children, cloneElement, isValidElement, type ComponentProps, type ReactNode, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeAutoLinkHeading from "rehype-autolink-headings";
 import rehypeHighlight from "rehype-highlight";
@@ -31,39 +30,42 @@ function getText(node: ReactNode): string {
 
 type AdmonitionKind = "note" | "tip" | "important" | "warning" | "caution";
 
-const ADMONITION_MARKERS: Record<AdmonitionKind, string> = {
-  note: "[!NOTE]",
-  tip: "[!TIP]",
-  important: "[!IMPORTANT]",
-  warning: "[!WARNING]",
-  caution: "[!CAUTION]",
-};
-
-function getAdmonitionKind(children: ReactNode): AdmonitionKind | null {
-  const text = getText(children).trim();
-  for (const [kind, marker] of Object.entries(ADMONITION_MARKERS)) {
-    if (text.startsWith(marker)) {
-      return kind as AdmonitionKind;
-    }
+function parseAdmonition(children: ReactNode): { kind: AdmonitionKind; children: ReactNode } | null {
+  const blocks = Children.toArray(children);
+  const index = blocks.findIndex((child) => typeof child !== "string" || child.trim() !== "");
+  const paragraph = blocks[index];
+  if (!isValidElement<{ children?: ReactNode }>(paragraph) || paragraph.type !== "p") {
+    return null;
   }
-  return null;
-}
 
-function removeAdmonitionMarker(children: ReactNode): ReactNode {
-  return Children.map(children, (child) => {
-    if (!isValidElement<{ children?: ReactNode }>(child)) {
-      return child;
-    }
+  const content = Children.toArray(paragraph.props.children);
+  if (typeof content[0] !== "string") {
+    return null;
+  }
 
-    const text = getText(child.props.children).trim();
-    for (const marker of Object.values(ADMONITION_MARKERS)) {
-      if (text === marker) {
-        return null;
-      }
-    }
+  const match = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:[ \t]*\r?\n|[ \t]*$)/.exec(content[0]);
+  if (!match) {
+    return null;
+  }
 
-    return child;
-  });
+  const hasLineBreak = match[0].includes("\n");
+  const next = content[1];
+  const hasBreakElement = isValidElement(next) && next.type === "br";
+  if (!hasLineBreak && content.length > 1 && !hasBreakElement) {
+    return null;
+  }
+
+  content[0] = content[0].slice(match[0].length);
+  if (!hasLineBreak && hasBreakElement) {
+    content.splice(1, 1);
+  }
+  if (content.length === 1 && content[0] === "") {
+    blocks.splice(index, 1);
+  } else {
+    blocks[index] = cloneElement(paragraph, undefined, ...content);
+  }
+
+  return { kind: match[1].toLowerCase() as AdmonitionKind, children: blocks };
 }
 
 function CodeBlock(props: ComponentProps<"pre"> & { node?: unknown }) {
@@ -152,14 +154,14 @@ function Preview(props: { text: string }) {
           },
           pre: (preProps) => <CodeBlock {...preProps} />,
           blockquote: (blockquoteProps) => {
-            const kind = getAdmonitionKind(blockquoteProps.children);
-            if (!kind) {
+            const admonition = parseAdmonition(blockquoteProps.children);
+            if (!admonition) {
               return <blockquote>{blockquoteProps.children}</blockquote>;
             }
 
             return (
-              <blockquote className={`markdown-admonition markdown-admonition-${kind}`}>
-                {removeAdmonitionMarker(blockquoteProps.children)}
+              <blockquote className={`markdown-admonition markdown-admonition-${admonition.kind}`}>
+                {admonition.children}
               </blockquote>
             );
           },
