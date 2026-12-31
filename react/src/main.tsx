@@ -5,7 +5,6 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Loading from '@/components/loading/loading';
 import Auth from '@/views/auth';
 import Node from '@/views/node';
-import Preview from '@/views/preview';
 
 
 export default function App() {
@@ -14,7 +13,6 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Auth />} />
         <Route path="/node/:node_id" element={<Node />} />
-        <Route path="/preview/:node_id" element={<Preview />} />
       </Routes>
     </Router>
   );

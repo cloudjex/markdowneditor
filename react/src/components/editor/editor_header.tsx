@@ -11,8 +11,14 @@ import loadingState from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
 
-function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
-  const { idToken, setPreviewText } = userStore();
+function EditorHeader(props: {
+  tree: Tree,
+  nodeId: string,
+  text: string,
+  isPreview: boolean,
+  onTogglePreview: () => void,
+}) {
+  const { idToken } = userStore();
   const { setLoading } = loadingState();
 
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
@@ -84,12 +90,9 @@ function EditorHeader(props: { tree: Tree, nodeId: string, text: string }) {
         <Button
           variant='outlined'
           size='small'
-          onClick={() => {
-            setPreviewText(props.text);
-            window.open("/preview/state", '_blank');
-          }}
+          onClick={props.onTogglePreview}
         >
-          プレビュー
+          {props.isPreview ? "編集" : "プレビュー"}
         </Button>
 
         <Button

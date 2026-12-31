@@ -33,9 +33,7 @@
 | お名前.com     | DNS, Custom Domain |
 
 ## Table Design
-
 NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格納
-
 - 主キー: `PK`
 - ソートキー: `SK`
 
