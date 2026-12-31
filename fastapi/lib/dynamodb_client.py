@@ -51,7 +51,7 @@ class DynamoDBClient:
             }
         )
 
-    def count_signin_attempt(self, email: str) -> int | None:
+    def countup_signin_attempt(self, email: str) -> int | None:
         """Atomically count a sign-in attempt. Return None while the account is locked."""
         try:
             response = self._db_client.update_item(
@@ -59,15 +59,20 @@ class DynamoDBClient:
                     "PK": f"EMAIL#{email}",
                     "SK": "USER",
                 },
-                UpdateExpression="SET #options.signin_failures = #options.signin_failures + :one, last_updated = :now",
-                ConditionExpression="attribute_exists(PK) AND #options.locked_until <= :now",
+                UpdateExpression=(
+                    "SET #options.auth_failures = #options.auth_failures + :one, "
+                    "last_updated = :now"
+                ),
+                ConditionExpression=(
+                    "attribute_exists(PK) " "AND #options.locked_until <= :now"
+                ),
                 ExpressionAttributeNames={"#options": "options"},
                 ExpressionAttributeValues={":one": 1, ":now": last_updated.now()},
                 ReturnValues="UPDATED_NEW",
             )
         except self._resource.meta.client.exceptions.ConditionalCheckFailedException:
             return None
-        return int(response["Attributes"]["options"]["signin_failures"])
+        return int(response["Attributes"]["options"]["auth_failures"])
 
     def put_signin_state(self, email: str, failures: int, locked_until: int) -> None:
         self._db_client.update_item(
@@ -75,7 +80,11 @@ class DynamoDBClient:
                 "PK": f"EMAIL#{email}",
                 "SK": "USER",
             },
-            UpdateExpression="SET #options.signin_failures = :failures, #options.locked_until = :locked_until, last_updated = :now",
+            UpdateExpression=(
+                "SET #options.auth_failures = :failures, "
+                "#options.locked_until = :locked_until, "
+                "last_updated = :now"
+            ),
             ConditionExpression="attribute_exists(PK)",
             ExpressionAttributeNames={"#options": "options"},
             ExpressionAttributeValues={
@@ -84,6 +93,76 @@ class DynamoDBClient:
                 ":now": last_updated.now(),
             },
         )
+
+    def verify_signup(self, email: str, otp: str, auth_failures: int) -> bool:
+        try:
+            self._db_client.update_item(
+                Key={
+                    "PK": f"EMAIL#{email}",
+                    "SK": "USER",
+                },
+                UpdateExpression=(
+                    "SET #options.enabled = :enabled, "
+                    "#options.otp = :empty, "
+                    "#options.auth_failures = :zero, "
+                    "last_updated = :now"
+                ),
+                ConditionExpression=(
+                    "attribute_exists(PK) "
+                    "AND #options.enabled = :disabled "
+                    "AND #options.otp = :otp "
+                    "AND #options.auth_failures = :auth_failures"
+                ),
+                ExpressionAttributeNames={"#options": "options"},
+                ExpressionAttributeValues={
+                    ":enabled": True,
+                    ":disabled": False,
+                    ":empty": "",
+                    ":otp": otp,
+                    ":auth_failures": auth_failures,
+                    ":zero": 0,
+                    ":now": last_updated.now(),
+                },
+            )
+        except self._resource.meta.client.exceptions.ConditionalCheckFailedException:
+            return False
+        return True
+
+    def countup_signup_failure(
+        self, email: str, expected_otp: str, auth_failures: int
+    ) -> int | None:
+        failures = auth_failures + 1
+        otp_after_failure = "" if failures >= config.AUTH_MAX_FAILURES else expected_otp
+        try:
+            self._db_client.update_item(
+                Key={
+                    "PK": f"EMAIL#{email}",
+                    "SK": "USER",
+                },
+                UpdateExpression=(
+                    "SET #options.auth_failures = :failures, "
+                    "#options.otp = :otp_after_failure, "
+                    "last_updated = :now"
+                ),
+                ConditionExpression=(
+                    "attribute_exists(PK) "
+                    "AND #options.enabled = :disabled "
+                    "AND #options.otp = :expected_otp "
+                    "AND #options.auth_failures = :auth_failures"
+                ),
+                ExpressionAttributeNames={"#options": "options"},
+                ExpressionAttributeValues={
+                    ":disabled": False,
+                    ":expected_otp": expected_otp,
+                    ":auth_failures": auth_failures,
+                    ":failures": failures,
+                    ":otp_after_failure": otp_after_failure,
+                    ":now": last_updated.now(),
+                },
+            )
+        except self._resource.meta.client.exceptions.ConditionalCheckFailedException:
+            return None
+        return failures
 
     def delete_user(self, user: User) -> None:
         self._db_client.delete_item(

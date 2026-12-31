@@ -47,7 +47,7 @@ NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格�
 | options           | object |                 |                                                |
 | ├ enabled         | bool   |                 |                                                |
 | ├ otp             | str    |                 | only inactive user has this value              |
-| ├ signin_failures | int    |                 | consecutive sign-in attempts without a success |
+| ├ auth_failures   | int    |                 | consecutive sign-in or sign-up verification failures; reset on success |
 | └ locked_until    | int    |                 | UNIX time until which sign-in is locked        |
 | last_updated      | int    |                 | UNIX time of the last write                    |
 
