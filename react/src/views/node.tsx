@@ -1,4 +1,4 @@
-import { Container } from "@mui/material";
+import { Box, Container } from "@mui/material";
 import { useParams } from "react-router-dom";
 
 import Editor from "@/components/editor/editor";
@@ -13,11 +13,13 @@ function Node() {
   return (
     <>
       <title>編集 | cloudjex.com</title>
-      <Header tree={tree} nodeId={nodeId} />
+      <Box display="flex" flexDirection="column" height="100dvh">
+        <Header tree={tree} nodeId={nodeId} />
 
-      <Container sx={{ mt: 2 }}>
-        <Editor tree={tree} nodeId={nodeId} />
-      </Container>
+        <Container sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, py: { xs: 1, sm: 2 } }}>
+          <Editor tree={tree} nodeId={nodeId} />
+        </Container>
+      </Box>
     </>
   );
 };

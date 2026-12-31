@@ -1,3 +1,24 @@
+/* Stretch the editor to fill its card. */
+.editor-body>div,
+.editor-body .EasyMDEContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.editor-body .EasyMDEContainer .CodeMirror {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 16px;
+  border: none;
+  font-family: ui-monospace, "Cascadia Code", Consolas, "BIZ UDGothic", monospace;
+  line-height: 1.8;
+}
+
+.editor-body .EasyMDEContainer .CodeMirror-scroll {
+  min-height: 0;
+}
+
 .CodeMirror-lines {
   /* 編集画面 */
   .CodeMirror-code * {

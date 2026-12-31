@@ -1,5 +1,5 @@
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Menu, MenuItem, Select, TextField } from '@mui/material';
+import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Menu, MenuItem, Select, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useState } from 'react';
 
 import DownloadUtils from '@/lib/download_utils';
@@ -7,19 +7,28 @@ import RequestHandler from "@/lib/request_handler";
 import TreeHandler from '@/lib/tree_handler';
 import type { Tree } from '@/lib/types';
 import useTreeUpdate from '@/lib/use_tree_update';
-import loadingState from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
+
+const SAVE_STATUS = {
+  saved: { label: "保存済み", color: "success" },
+  unsaved: { label: "未保存", color: "warning" },
+  saving: { label: "保存中…", color: "default" },
+} as const;
 
 function EditorHeader(props: {
   tree: Tree,
   nodeId: string,
   text: string,
   isPreview: boolean,
-  onTogglePreview: () => void,
+  saveStatus: keyof typeof SAVE_STATUS | null,
+  /* eslint-disable no-unused-vars */
+  onPreviewChange: (isPreview: boolean) => void,
+  onSave: () => void,
+  onTextSaved: (nodeId: string, text: string) => void,
+  /* eslint-enable no-unused-vars */
 }) {
   const { idToken } = userStore();
-  const { setLoading } = loadingState();
 
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const [dialogKind, setDialogKind] = useState<"closed" | "update-label" | "move-page">("closed");
@@ -39,17 +48,6 @@ function EditorHeader(props: {
   const nodeList = treeHandler.moveNodeList(props.nodeId);
   const label = treeHandler.getNode(props.nodeId)?.label;
 
-  async function upload() {
-    setLoading(true);
-
-    await requests.put(
-      `/api/nodes/${props.nodeId}`,
-      { text: props.text, label: label }
-    );
-
-    setLoading(false);
-  };
-
   function closeDialog() {
     setLabelInput({ label: "", isInvalid: false, });
     setMoveInput({ parentId: "", isInvalid: false, });
@@ -64,10 +62,17 @@ function EditorHeader(props: {
       return;
     }
 
-    await updateTree(() => requests.put(
-      `/api/nodes/${props.nodeId}`,
-      { text: props.text, label: labelInput.label }
-    ), closeDialog);
+    // Renaming also sends the text, so it counts as saved.
+    await updateTree(async () => {
+      const res = await requests.put(
+        `/api/nodes/${props.nodeId}`,
+        { text: props.text, label: labelInput.label }
+      );
+      if (res.ok) {
+        props.onTextSaved(props.nodeId, props.text);
+      }
+      return res;
+    }, closeDialog);
   }
 
   async function updateMoveNode() {
@@ -85,28 +90,48 @@ function EditorHeader(props: {
   return (
     <>
       <Box
-        sx={{ mb: 1 }}
+        display="flex"
+        alignItems="center"
+        gap={1}
+        ml="auto"
       >
-        <Button
-          variant='outlined'
-          size='small'
-          onClick={props.onTogglePreview}
+        {props.saveStatus &&
+          <Chip
+            role="status"
+            size="small"
+            variant="outlined"
+            label={SAVE_STATUS[props.saveStatus].label}
+            color={SAVE_STATUS[props.saveStatus].color}
+          />
+        }
+
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={props.isPreview ? "preview" : "edit"}
+          onChange={(_, value) => {
+            // value is null when the selected button is clicked again.
+            if (value) props.onPreviewChange(value === "preview");
+          }}
         >
-          {props.isPreview ? "編集" : "プレビュー"}
-        </Button>
+          <ToggleButton value="edit" sx={{ py: 0.5 }}>編集</ToggleButton>
+          <ToggleButton value="preview" sx={{ py: 0.5 }}>プレビュー</ToggleButton>
+        </ToggleButtonGroup>
 
         <Button
-          variant='outlined'
+          variant='contained'
           size='small'
-          sx={{ ml: 1 }}
-          onClick={upload}
+          disableElevation
+          disabled={!props.saveStatus || props.saveStatus === "saving"}
+          onClick={props.onSave}
+          title="Ctrl+S"
         >
           保存
         </Button>
 
         <IconButton
-          color="info"
-          sx={{ ml: 1 }}
+          aria-label="その他の操作"
+          size="small"
           onClick={(event: React.MouseEvent<HTMLElement>) => {
             setMenuAnchor(event.currentTarget);
           }}
