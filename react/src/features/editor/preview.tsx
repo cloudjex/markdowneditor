@@ -2,6 +2,11 @@ import "highlight.js/styles/github-dark.css";
 import "@/features/editor/preview.css";
 
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import FeedbackOutlinedIcon from "@mui/icons-material/FeedbackOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
+import ReportGmailerrorredOutlinedIcon from "@mui/icons-material/ReportGmailerrorredOutlined";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import { Box, IconButton, Tooltip } from "@mui/material";
 import { Children, cloneElement, isValidElement, type ComponentProps, type ReactNode, useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -29,6 +34,14 @@ function getText(node: ReactNode): string {
 }
 
 type AdmonitionKind = "note" | "tip" | "important" | "warning" | "caution";
+
+const ADMONITIONS = {
+  note: { title: "Note", icon: InfoOutlinedIcon },
+  tip: { title: "Tip", icon: LightbulbOutlinedIcon },
+  important: { title: "Important", icon: FeedbackOutlinedIcon },
+  warning: { title: "Warning", icon: WarningAmberOutlinedIcon },
+  caution: { title: "Caution", icon: ReportGmailerrorredOutlinedIcon },
+} satisfies Record<AdmonitionKind, { title: string; icon: typeof InfoOutlinedIcon }>;
 
 function parseAdmonition(children: ReactNode): { kind: AdmonitionKind; children: ReactNode } | null {
   const blocks = Children.toArray(children);
@@ -159,8 +172,13 @@ function Preview(props: { text: string }) {
               return <blockquote>{blockquoteProps.children}</blockquote>;
             }
 
+            const { title, icon: AdmonitionIcon } = ADMONITIONS[admonition.kind];
             return (
               <blockquote className={`markdown-admonition markdown-admonition-${admonition.kind}`}>
+                <div className="markdown-admonition-title">
+                  <AdmonitionIcon />
+                  {title}
+                </div>
                 {admonition.children}
               </blockquote>
             );
