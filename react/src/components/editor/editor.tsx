@@ -76,7 +76,6 @@ function Editor(props: { tree: Tree, nodeId: string }) {
 
   const options: Options = useMemo(() => ({
     spellChecker: false,
-    autofocus: true,
     placeholder: "Markdownで入力",
     lineNumbers: false,
     sideBySideFullscreen: false,
@@ -86,6 +85,8 @@ function Editor(props: { tree: Tree, nodeId: string }) {
 
   const getMdeInstance = useCallback((instance: EasyMDE) => {
     editorRef.current = instance;
+    // The autofocus option of SimpleMde moves the cursor to the end, so focus here to stay at the top.
+    instance.codemirror.focus();
   }, []);
 
   // A request can finish after the user moved to another page, so match by node id.
