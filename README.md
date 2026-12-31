@@ -38,15 +38,17 @@ NoSQL(ドキュメント指向DB)を使用し、Itemは単一テーブルに格�
 - ソートキー: `SK`
 
 ### user item
-| key       | type   | value           | description                       |
-| --------- | ------ | --------------- | --------------------------------- |
-| PK        | str    | `EMAIL#{email}` | PartitionKey                      |
-| SK        | str    | `USER`          | SortKey                           |
-| password  | str    |                 | hashed by bcrypt                  |
-| groups    | array  |                 | array of group ids                |
-| options   | object |                 |                                   |
-| ├ enabled | bool   |                 |                                   |
-| └ otp     | str    |                 | only inactive user has this value |
+| key               | type   | value           | description                                    |
+| ----------------- | ------ | --------------- | ---------------------------------------------- |
+| PK                | str    | `EMAIL#{email}` | PartitionKey                                   |
+| SK                | str    | `USER`          | SortKey                                        |
+| password          | str    |                 | hashed by bcrypt                               |
+| groups            | array  |                 | array of group ids                             |
+| options           | object |                 |                                                |
+| ├ enabled         | bool   |                 |                                                |
+| ├ otp             | str    |                 | only inactive user has this value              |
+| ├ signin_failures | int    |                 | consecutive sign-in attempts without a success |
+| └ locked_until    | int    |                 | UNIX time until which sign-in is locked        |
 
 ### user group
 | key         | type  | value                 | description           |
