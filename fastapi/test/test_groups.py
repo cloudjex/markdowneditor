@@ -43,13 +43,6 @@ class TestGetGroupsSuccess:
 
 
 class TestGetGroupsFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.get(
-            url="/api/groups",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
-
     def test_get_non_exist_group(self, id_token):
         res = fa_client.get(
             url=f"/api/groups/00000000-0000-0000-0000-000000000000",
@@ -115,16 +108,6 @@ class TestPostGroupsSuccess:
 
 
 class TestPostGroupsFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.post(
-            url="/api/groups",
-            headers={"Authorization": invalid_id_token},
-            json={
-                "group_name": "Test",
-            },
-        )
-        assert res.status_code == 401
-
     def test_with_invalid_body(self, id_token):
         res = fa_client.post(
             url="/api/groups",

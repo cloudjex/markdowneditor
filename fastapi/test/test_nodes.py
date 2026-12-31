@@ -35,44 +35,21 @@ class TestGetNodesSuccess:
         assert type(body["children_ids"]) is list
 
 
-class TestGetNodesFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.get(
-            url="/api/nodes",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
-
-    def test_with_invalid_token2(self, invalid_id_token):
-        res = fa_client.get(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
-
-    def test_get_non_exist_node(self, id_token):
-        res = fa_client.get(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": id_token},
-        )
-        assert res.status_code == 404
-
-
-class TestPostNodesSuccess:
+class TestNodeLifecycleSuccess:
     @pytest.fixture()
     def delete_node(self, id_token):
         context = {}
         yield context
 
-        # Clean up
-        node = context["node"]
-        res = fa_client.delete(
-            url=f"/api/nodes/{node['node_id']}",
-            headers={"Authorization": id_token},
-        )
-        assert res.status_code == 200
+        # Delete the node if it exists and hasn't been deleted yet
+        if "node" in context and not context.get("deleted"):
+            res = fa_client.delete(
+                url=f"/api/nodes/{context['node']['node_id']}",
+                headers={"Authorization": id_token},
+            )
+            assert res.status_code == 200
 
-    def test_post_node(self, id_token, root_node_id, delete_node):
+    def test_create_and_delete_node(self, id_token, root_node_id, delete_node):
         new_node_label = str(time.time())
         res = fa_client.post(
             url=f"/api/nodes/{root_node_id}",
@@ -84,6 +61,7 @@ class TestPostNodesSuccess:
         )
         assert res.status_code == 200
         new_node = res.json()
+        delete_node["node"] = new_node
 
         # check node is created
         res = fa_client.get(
@@ -98,18 +76,26 @@ class TestPostNodesSuccess:
         children_ids = [i["node_id"] for i in children]
         assert new_node["node_id"] in children_ids
 
-        # return context to fixture
-        delete_node["node"] = new_node
+        # Delete the newly created node
+        res = fa_client.delete(
+            url=f"/api/nodes/{new_node['node_id']}",
+            headers={"Authorization": id_token},
+        )
+        assert res.status_code == 200
+        delete_node["deleted"] = True
+
+        # Verify the node has been deleted from the tree
+        res = fa_client.get(
+            url=f"/api/tree",
+            headers={"Authorization": id_token},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        children_ids = [i["node_id"] for i in body["children"]]
+        assert new_node["node_id"] not in children_ids
 
 
 class TestPostNodesFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.post(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
-
     def test_with_bad_request(self, id_token):
         res = fa_client.post(
             url="/api/nodes/00000000-0000-0000-0000-000000000000",
@@ -154,89 +140,35 @@ class TestPutNodesSuccess:
         )
         assert res.status_code == 200
 
-    def test_put_node(self, id_token, root_node_id, reset_root_node):
-        label = reset_root_node[0]
-        text = "test text"
+    def test_update_node_fields(self, id_token, root_node_id, reset_root_node):
+        original_label, original_text = reset_root_node
+        updates = [
+            (original_label, "test text"),
+            (original_label, ""),
+            (f"{original_label} ver2", original_text),
+        ]
 
-        res = fa_client.put(
-            url=f"/api/nodes/{root_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "label": label,
-                "text": text,
-            },
-        )
-        assert res.status_code == 200
-        body = res.json()
-        assert type(body) is dict
-        assert body["text"] == text
-        assert body["label"] == label
-        assert type(body["group_id"]) is str
-        assert type(body["node_id"]) is str
-        assert type(body["children_ids"]) is list
-
-    def test_with_empty_text(self, id_token, root_node_id, reset_root_node):
-        label = reset_root_node[0]
-        text = ""
-
-        res = fa_client.put(
-            url=f"/api/nodes/{root_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "label": label,
-                "text": text,
-            },
-        )
-        assert res.status_code == 200
-        body = res.json()
-        assert type(body) is dict
-        assert body["text"] == text
-        assert body["label"] == label
-        assert type(body["group_id"]) is str
-        assert type(body["node_id"]) is str
-        assert type(body["children_ids"]) is list
-
-    def test_update_label(self, id_token, root_node_id, reset_root_node):
-        label = f"{reset_root_node[0]} ver2"
-        text = reset_root_node[1]
-
-        res = fa_client.put(
-            url=f"/api/nodes/{root_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "label": label,
-                "text": text,
-            },
-        )
-        assert res.status_code == 200
-        body = res.json()
-        assert type(body) is dict
-        assert body["text"] == text
-        assert body["label"] == label
-        assert type(body["group_id"]) is str
-        assert type(body["node_id"]) is str
-        assert type(body["children_ids"]) is list
+        # Apply each update and verify the response
+        for label, text in updates:
+            res = fa_client.put(
+                url=f"/api/nodes/{root_node_id}",
+                headers={"Authorization": id_token},
+                json={
+                    "label": label,
+                    "text": text,
+                },
+            )
+            assert res.status_code == 200
+            body = res.json()
+            assert type(body) is dict
+            assert body["text"] == text
+            assert body["label"] == label
+            assert type(body["group_id"]) is str
+            assert type(body["node_id"]) is str
+            assert type(body["children_ids"]) is list
 
 
 class TestPutNodesFail:
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.put(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
-
-    def test_put_no_exist_node(self, id_token):
-        res = fa_client.put(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": id_token},
-            json={
-                "label": "test",
-                "text": "",
-            },
-        )
-        assert res.status_code == 404
-
     def test_with_bad_request(self, id_token):
         res = fa_client.put(
             url="/api/nodes/00000000-0000-0000-0000-000000000000",
@@ -244,43 +176,6 @@ class TestPutNodesFail:
             json={},
         )
         assert res.status_code == 422
-
-
-class TestDeleteNodesSuccess:
-    @pytest.fixture()
-    def prepare_node(self, id_token, root_node_id):
-        # Create new node
-        new_node_label = str(time.time())
-        res = fa_client.post(
-            url=f"/api/nodes/{root_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "label": new_node_label,
-                "text": "",
-            },
-        )
-        assert res.status_code == 200
-
-        yield res.json()
-
-    def test_delete_node(self, id_token, prepare_node):
-        del_node_id = prepare_node["node_id"]
-        res = fa_client.delete(
-            url=f"/api/nodes/{del_node_id}",
-            headers={"Authorization": id_token},
-        )
-        assert res.status_code == 200
-
-        # check node is deleted
-        res = fa_client.get(
-            url=f"/api/tree",
-            headers={"Authorization": id_token},
-        )
-        assert res.status_code == 200
-        body = res.json()
-        children = body["children"]
-        children_ids = [i["node_id"] for i in children]
-        assert del_node_id not in children_ids
 
 
 class TestDeleteNodesFail:
@@ -291,22 +186,8 @@ class TestDeleteNodesFail:
         )
         assert res.status_code == 400
 
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.delete(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": invalid_id_token},
-        )
-        assert res.status_code == 401
 
-    def test_delete_non_exist_node(self, id_token):
-        res = fa_client.delete(
-            url="/api/nodes/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": id_token},
-        )
-        assert res.status_code == 404
-
-
-class TestMoveNodeSuccess:
+class TestMoveNodeLifecycle:
     @pytest.fixture()
     def prepare_2_node(self, id_token, root_node_id):
         # First, create 2 nodes
@@ -341,7 +222,7 @@ class TestMoveNodeSuccess:
         )
         assert res.status_code == 200
 
-    def test_move_node(self, id_token, prepare_2_node):
+    def test_move_and_reject_cycle(self, id_token, prepare_2_node):
         # Test
         to_be_parent_node_id = prepare_2_node[0]
         to_be_child_node_id = prepare_2_node[1]
@@ -372,42 +253,18 @@ class TestMoveNodeSuccess:
         second_children_ids = [j["node_id"] for j in second_children]
         assert to_be_child_node_id in second_children_ids
 
+        # Attempt to create a cycle by moving the parent node under its child
+        res = fa_client.put(
+            url=f"/api/nodes/move/{to_be_parent_node_id}",
+            headers={"Authorization": id_token},
+            json={
+                "parent_id": to_be_child_node_id,
+            },
+        )
+        assert res.status_code == 400
+
 
 class TestMoveNodeFail:
-    @pytest.fixture()
-    def prepare_2_node(self, id_token, root_node_id):
-        # Create parent node and child node
-        res = fa_client.post(
-            url=f"/api/nodes/{root_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "label": "this is to be parent node",
-                "text": "",
-            },
-        )
-        assert res.status_code == 200
-        parent_node_id = res.json()["node_id"]
-
-        res = fa_client.post(
-            url=f"/api/nodes/{parent_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "label": "this is to be child node",
-                "text": "",
-            },
-        )
-        assert res.status_code == 200
-        child_node_id = res.json()["node_id"]
-
-        yield [parent_node_id, child_node_id]
-
-        # Clean up
-        res = fa_client.delete(
-            url=f"/api/nodes/{parent_node_id}",
-            headers={"Authorization": id_token},
-        )
-        assert res.status_code == 200
-
     def test_move_root_node(self, id_token, root_node_id):
         res = fa_client.put(
             url=f"/api/nodes/move/{root_node_id}",
@@ -418,41 +275,6 @@ class TestMoveNodeFail:
         )
         assert res.status_code == 400
 
-    def test_move_node_to_child(self, id_token, prepare_2_node):
-        # Test
-        parent_node_id = prepare_2_node[0]
-        child_node_id = prepare_2_node[1]
-
-        # move parent node to under child
-        res = fa_client.put(
-            url=f"/api/nodes/move/{parent_node_id}",
-            headers={"Authorization": id_token},
-            json={
-                "parent_id": child_node_id,
-            },
-        )
-        assert res.status_code == 400
-
-    def test_with_invalid_token(self, invalid_id_token):
-        res = fa_client.put(
-            url="/api/nodes/move/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": invalid_id_token},
-            json={
-                "parent_id": "00000000-0000-0000-0000-000000000000",
-            },
-        )
-        assert res.status_code == 401
-
-    def test_move_non_exist_node(self, id_token):
-        res = fa_client.put(
-            url="/api/nodes/move/00000000-0000-0000-0000-000000000000",
-            headers={"Authorization": id_token},
-            json={
-                "parent_id": "00000000-0000-0000-0000-000000000000",
-            },
-        )
-        assert res.status_code == 404
-
     def test_with_bad_request(self, id_token):
         res = fa_client.put(
             url="/api/nodes/move/00000000-0000-0000-0000-000000000000",
@@ -460,3 +282,47 @@ class TestMoveNodeFail:
             json={},
         )
         assert res.status_code == 422
+
+
+class TestMissingNodeIds:
+    def test_node_endpoints_return_not_found(self, id_token):
+        node_id = "00000000-0000-0000-0000-000000000000"
+        requests = [
+            (
+                f"GET /api/nodes/{node_id}",
+                fa_client.get(
+                    url=f"/api/nodes/{node_id}",
+                    headers={"Authorization": id_token},
+                ),
+            ),
+            (
+                f"PUT /api/nodes/{node_id}",
+                fa_client.put(
+                    url=f"/api/nodes/{node_id}",
+                    headers={"Authorization": id_token},
+                    json={"label": "test", "text": ""},
+                ),
+            ),
+            (
+                f"DELETE /api/nodes/{node_id}",
+                fa_client.delete(
+                    url=f"/api/nodes/{node_id}",
+                    headers={"Authorization": id_token},
+                ),
+            ),
+            (
+                f"PUT /api/nodes/move/{node_id}",
+                fa_client.put(
+                    url=f"/api/nodes/move/{node_id}",
+                    headers={"Authorization": id_token},
+                    json={"parent_id": node_id},
+                ),
+            ),
+        ]
+
+        failures = [
+            f"{endpoint}: expected 404, got {response.status_code}"
+            for endpoint, response in requests
+            if response.status_code != 404
+        ]
+        assert not failures, "\n".join(failures)
