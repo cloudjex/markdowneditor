@@ -9,14 +9,12 @@ interface UserState {
   idToken: string;
   groups: Group[];
   tree: Tree;
-  previewText: string,
 
   /* eslint-disable no-unused-vars */
   setEmail: (email: string) => void;
   setIdToken: (idToken: string) => void;
   setGroups: (groups: Group[]) => void;
   setTree: (tree: Tree) => void;
-  setPreviewText: (previewText: string) => void;
 
   resetUserState: () => void;
 }
@@ -27,23 +25,28 @@ const userStore = create<UserState>()(
     idToken: "",
     groups: [],
     tree: { children: [], node_id: "", label: "" },
-    previewText: "",
 
     setEmail: (email: string): void => { set({ email }); },
     setIdToken: (idToken: string): void => { set({ idToken: idToken }); },
     setGroups: (groups: Group[]): void => { set({ groups: groups }); },
     setTree: (tree: Tree): void => { set({ tree: tree }); },
-    setPreviewText: (previewText: string): void => { set({ previewText: previewText }); },
 
     resetUserState: () => set({
       email: "",
       idToken: "",
       groups: [],
       tree: { children: [], node_id: "", label: "" },
-      previewText: "",
     }),
   }),
-    { name: "user-store", }
+    {
+      name: "user-store",
+      version: 1,
+      // Drop the note text that older versions saved in localStorage.
+      migrate: (state) => {
+        delete (state as Record<string, unknown>).previewText;
+        return state as UserState;
+      },
+    }
   )
 );
 
