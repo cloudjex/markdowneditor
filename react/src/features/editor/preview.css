@@ -50,6 +50,7 @@
   }
 
   pre {
+    position: relative;
     overflow: auto;
     border: 1px solid rgb(33, 38, 45);
     border-radius: 8px;
@@ -59,7 +60,21 @@
   pre code {
     display: block;
     padding: 16px;
-    font-size: 0.9em;
+    font-size: 1em;
+  }
+
+  .code-copy-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    color: rgb(201, 209, 217);
+    background-color: rgb(33, 38, 45);
+  }
+
+  .code-copy-button:hover {
+    color: white;
+    background-color: rgb(48, 54, 61);
   }
 
   /* Foldable content */

@@ -1,8 +1,10 @@
 import "highlight.js/styles/github-dark.css";
 import "@/features/editor/preview.css";
 
-import { Box } from "@mui/material";
-import { Children, isValidElement, type ReactNode } from "react";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import { Box, IconButton, Tooltip } from "@mui/material";
+import { Children, isValidElement, type ComponentProps, type ReactNode } from "react";
+import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeAutoLinkHeading from "rehype-autolink-headings";
 import rehypeHighlight from "rehype-highlight";
@@ -51,6 +53,39 @@ function removeAdmonitionMarker(children: ReactNode): ReactNode {
 
     return child;
   });
+}
+
+function CodeBlock(props: ComponentProps<"pre"> & { node?: unknown }) {
+  const [copied, setCopied] = useState(false);
+  const preProps = { ...props };
+  delete preProps.node;
+
+  async function copyCode() {
+    const code = getText(props.children).replace(/\n$/, "");
+
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <pre {...preProps}>
+      <Tooltip title={copied ? "コピーしました" : "コードをコピー"}>
+        <IconButton
+          aria-label="コードをコピー"
+          className="code-copy-button"
+          onClick={copyCode}
+          size="small"
+        >
+          <ContentCopyIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+      {props.children}
+    </pre>
+  );
 }
 
 
@@ -104,6 +139,7 @@ function Preview(props: { text: string }) {
               />
             );
           },
+          pre: (preProps) => <CodeBlock {...preProps} />,
           blockquote: (blockquoteProps) => {
             const kind = getAdmonitionKind(blockquoteProps.children);
             if (!kind) {
