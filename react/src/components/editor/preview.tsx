@@ -15,15 +15,17 @@ function Preview(props: { text: string }) {
     <Box
       id="preview"
       sx={(theme) => ({
-        border: "1px solid #ddd",
-        borderRadius: 3,
+        flex: 1,
+        minHeight: 0,
+        overflow: "auto",
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: 2,
         px: 5,
         py: 2,
-        mb: 5,
 
         [theme.breakpoints.down("sm")]: {
-          border: 'none',
-          px: 1,
+          px: 2,
           py: 1,
         }
       })}
