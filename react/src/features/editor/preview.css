@@ -40,9 +40,82 @@
   }
 
   /* Code */
-  code {
-    padding: 7px;
-    font-size: larger;
-    border-radius: 5px;
+  :not(pre) > code {
+    padding: 0.2em 0.4em;
+    font-size: 0.9em;
+    border: 1px solid rgb(210, 215, 222);
+    border-radius: 6px;
+    background-color: rgb(246, 248, 250);
+    color: rgb(207, 34, 46);
+  }
+
+  pre {
+    overflow: auto;
+    border: 1px solid rgb(33, 38, 45);
+    border-radius: 8px;
+    background-color: rgb(13, 17, 23);
+  }
+
+  pre code {
+    display: block;
+    padding: 16px;
+    font-size: 0.9em;
+  }
+
+  /* Foldable content */
+  details {
+    margin: 1em 0;
+    border: 1px solid rgb(210, 215, 222);
+    border-radius: 8px;
+  }
+
+  summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    font-weight: 600;
+  }
+
+  details[open] summary {
+    border-bottom: 1px solid rgb(210, 215, 222);
+  }
+
+  details > :not(summary) {
+    margin-inline: 12px;
+  }
+
+  /* Blockquote and admonitions */
+  blockquote {
+    margin-inline: 0;
+  }
+
+  .markdown-admonition {
+    padding: 10px 16px;
+    border-left-width: 4px;
+  }
+
+  .markdown-admonition-note {
+    border-left: 4px solid rgb(9, 105, 218);
+    background-color: rgb(240, 246, 255);
+  }
+
+  .markdown-admonition-warning {
+    border-left: 4px solid rgb(154, 103, 0);
+    background-color: rgb(255, 248, 230);
+  }
+
+  .markdown-admonition-note::before {
+    content: "NOTE";
+    display: block;
+    margin-bottom: 6px;
+    color: rgb(9, 105, 218);
+    font-weight: 700;
+  }
+
+  .markdown-admonition-warning::before {
+    content: "WARNING";
+    display: block;
+    margin-bottom: 6px;
+    color: rgb(154, 103, 0);
+    font-weight: 700;
   }
 }
