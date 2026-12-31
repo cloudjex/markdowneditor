@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField } from "@mui/material";
 import { useState } from 'react';
 
 
@@ -6,6 +6,7 @@ interface Props {
   title: string;
   message: string;
   disabled?: boolean;
+  confirmationText?: string;
   // Returns an error message to show, or nothing when the deletion succeeded.
   onConfirm: () => Promise<string | void>;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface Props {
 
 function ConfirmDelete(props: Props) {
   const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState("");
 
   async function confirm() {
     setError("");
@@ -30,6 +32,17 @@ function ConfirmDelete(props: Props) {
           {props.message}
         </DialogContentText>
 
+        {props.confirmationText && (
+          <TextField
+            autoFocus
+            fullWidth
+            margin="normal"
+            label={`確認のため「${props.confirmationText}」と入力してください`}
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+          />
+        )}
+
         {error && (
           <Alert severity="error" sx={{ mt: 2 }}>
             {error}
@@ -41,7 +54,11 @@ function ConfirmDelete(props: Props) {
         <Button onClick={props.onClose}>
           キャンセル
         </Button>
-        <Button color="error" autoFocus onClick={confirm} disabled={props.disabled}>
+        <Button
+          color="error"
+          onClick={confirm}
+          disabled={props.disabled || Boolean(props.confirmationText && confirmation !== props.confirmationText)}
+        >
           削除
         </Button>
       </DialogActions>
@@ -54,7 +71,7 @@ function ConfirmDeleteDialog(props: Props & { open: boolean }) {
 
   return (
     <Dialog open={open} onClose={props.onClose}>
-      <ConfirmDelete {...contentProps} />
+      <ConfirmDelete key={open ? "open" : "closed"} {...contentProps} />
     </Dialog>
   );
 }

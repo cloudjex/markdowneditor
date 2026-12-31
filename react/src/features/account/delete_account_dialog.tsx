@@ -41,6 +41,7 @@ function DeleteAccountDialog(props: { open: boolean, onClose: () => void }) {
       open={props.open}
       title="アカウントを削除"
       message="アカウントを削除します。自分だけが所属するUser Groupと配下のページは削除され、共有User Groupからは自分のメンバー情報が削除されます。この操作は取り消せません。"
+      confirmationText="Delete Account"
       onConfirm={deleteAccount}
       onClose={props.onClose}
     />

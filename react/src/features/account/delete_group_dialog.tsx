@@ -44,6 +44,7 @@ function DeleteGroupDialog(props: { open: boolean, group: Group | undefined, onC
       title="User Groupを削除"
       message={`「${props.group?.group_name ?? ""}」と配下のページをすべて削除します。この操作は取り消せません。削除しますか？`}
       disabled={!props.group}
+      confirmationText="Delete UserGroup"
       onConfirm={deleteGroup}
       onClose={props.onClose}
     />
