@@ -51,7 +51,7 @@ class DynamoDBClient:
             }
         )
 
-    def count_signin_attempt(self, email: str) -> int | None:
+    def countup_signin_attempt(self, email: str) -> int | None:
         """Atomically count a sign-in attempt. Return None while the account is locked."""
         try:
             response = self._db_client.update_item(
@@ -128,7 +128,7 @@ class DynamoDBClient:
             return False
         return True
 
-    def count_signup_failure(
+    def countup_signup_failure(
         self, email: str, expected_otp: str, auth_failures: int
     ) -> int | None:
         failures = auth_failures + 1

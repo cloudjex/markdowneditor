@@ -36,7 +36,7 @@ async def func(
         raise errors.UnauthorizedError
 
     # count before checking the password so parallel requests cannot exceed the limit.
-    attempts = db_client.count_signin_attempt(req.email)
+    attempts = db_client.countup_signin_attempt(req.email)
     if attempts is None:
         raise errors.LockedError
 
@@ -155,7 +155,7 @@ async def func(
         raise errors.UnauthorizedError
 
     if user.options.otp != req.otp:
-        failures = db_client.count_signup_failure(
+        failures = db_client.countup_signup_failure(
             req.email,
             user.options.otp,
             user.options.auth_failures,
