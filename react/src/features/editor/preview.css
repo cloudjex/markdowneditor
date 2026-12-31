@@ -112,6 +112,7 @@
   .markdown-admonition {
     padding: 10px 16px;
     border-left-width: 4px;
+    font-size: 0.9em;
   }
 
   .markdown-admonition-note {
