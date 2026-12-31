@@ -1,11 +1,10 @@
 name: Test and Build Workflow
 on:
   workflow_dispatch:
-  # Called by the deploy workflow before deployment.
   workflow_call:
 
 jobs:
-  pytest:
+  python-pytest:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -14,7 +13,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      # Tests access DynamoDB on AWS.
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
         with:

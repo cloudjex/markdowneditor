@@ -1,4 +1,4 @@
-name: CICD Workflow
+name: Deploy Workflow
 on:
   push:
     branches:
@@ -11,12 +11,12 @@ env:
   TF_VAR_CLOUDJEX_SMTP_PASSWORD: ${{ secrets.CLOUDJEX_SMTP_PASSWORD }}
 
 jobs:
-  test-build:
-    uses: ./.github/workflows/test-build.yaml
+  test-and-build:
+    uses: ./.github/workflows/test-and-build.yaml
     secrets: inherit
 
-  fastapi:
-    needs: test-build
+  deploy-fastapi:
+    needs: test-and-build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -54,8 +54,8 @@ jobs:
         working-directory: ./.tf/fastapi
         run: terraform apply -auto-approve
 
-  react:
-    needs: test-build
+  deploy-react:
+    needs: test-and-build
     runs-on: ubuntu-latest
     defaults:
       run:
