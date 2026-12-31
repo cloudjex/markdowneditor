@@ -3,6 +3,7 @@ from boto3.dynamodb.conditions import Key
 from mypy_boto3_dynamodb import service_resource
 
 import config
+from models import last_updated
 from models.group import Group
 from models.node import Node
 from models.user import User
@@ -34,9 +35,11 @@ class DynamoDBClient:
                 password=item["password"],
                 groups=item["groups"],
                 options=item["options"],
+                last_updated=item["last_updated"],
             )
 
     def put_user(self, user: User) -> None:
+        user.last_updated = last_updated.now()
         self._db_client.put_item(
             Item={
                 "PK": f"EMAIL#{user.email}",
@@ -44,10 +47,11 @@ class DynamoDBClient:
                 "password": user.password,
                 "groups": user.groups,
                 "options": user.options.model_dump(),
+                "last_updated": user.last_updated,
             }
         )
 
-    def count_signin_attempt(self, email: str, now: int) -> int | None:
+    def count_signin_attempt(self, email: str) -> int | None:
         """Atomically count a sign-in attempt. Return None while the account is locked."""
         try:
             response = self._db_client.update_item(
@@ -55,10 +59,10 @@ class DynamoDBClient:
                     "PK": f"EMAIL#{email}",
                     "SK": "USER",
                 },
-                UpdateExpression="SET #options.signin_failures = #options.signin_failures + :one",
+                UpdateExpression="SET #options.signin_failures = #options.signin_failures + :one, last_updated = :now",
                 ConditionExpression="attribute_exists(PK) AND #options.locked_until <= :now",
                 ExpressionAttributeNames={"#options": "options"},
-                ExpressionAttributeValues={":one": 1, ":now": now},
+                ExpressionAttributeValues={":one": 1, ":now": last_updated.now()},
                 ReturnValues="UPDATED_NEW",
             )
         except self._resource.meta.client.exceptions.ConditionalCheckFailedException:
@@ -71,12 +75,13 @@ class DynamoDBClient:
                 "PK": f"EMAIL#{email}",
                 "SK": "USER",
             },
-            UpdateExpression="SET #options.signin_failures = :failures, #options.locked_until = :locked_until",
+            UpdateExpression="SET #options.signin_failures = :failures, #options.locked_until = :locked_until, last_updated = :now",
             ConditionExpression="attribute_exists(PK)",
             ExpressionAttributeNames={"#options": "options"},
             ExpressionAttributeValues={
                 ":failures": failures,
                 ":locked_until": locked_until,
+                ":now": last_updated.now(),
             },
         )
 
@@ -108,15 +113,18 @@ class DynamoDBClient:
                 group_id=item["PK"],
                 group_name=item["group_name"],
                 users=item["users"],
+                last_updated=item["last_updated"],
             )
 
     def put_group(self, group: Group) -> None:
+        group.last_updated = last_updated.now()
         self._db_client.put_item(
             Item={
                 "PK": f"GROUP_ID#{group.group_id}",
                 "SK": "USER_GROUP",
                 "group_name": group.group_name,
                 "users": [u.model_dump() for u in group.users],
+                "last_updated": group.last_updated,
             }
         )
 
@@ -151,6 +159,7 @@ class DynamoDBClient:
                 label=item["label"],
                 text=item["text"],
                 children_ids=item["children_ids"],
+                last_updated=item["last_updated"],
             )
 
     def get_nodes(self, group_id: str) -> list[Node]:
@@ -181,11 +190,13 @@ class DynamoDBClient:
                     label=item["label"],
                     text=item["text"],
                     children_ids=item["children_ids"],
+                    last_updated=item["last_updated"],
                 )
             )
         return nodes
 
     def put_node(self, node: Node) -> None:
+        node.last_updated = last_updated.now()
         self._db_client.put_item(
             Item={
                 "PK": f"GROUP_ID#{node.group_id}",
@@ -193,6 +204,7 @@ class DynamoDBClient:
                 "label": node.label,
                 "text": node.text,
                 "children_ids": node.children_ids,
+                "last_updated": node.last_updated,
             }
         )
 

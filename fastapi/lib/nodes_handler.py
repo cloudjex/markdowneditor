@@ -5,7 +5,6 @@ from models.node import Node
 class NodesHandler:
     def __init__(self, group_id: str):
         self._db_client = DynamoDBClient()
-        self._group_id = group_id
         self._node_map = {n.node_id: n for n in self._db_client.get_nodes(group_id)}
 
     def tree(self, nid: str) -> dict:
