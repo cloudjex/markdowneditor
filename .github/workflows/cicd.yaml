@@ -100,8 +100,8 @@ jobs:
           cloudfront_id=$(echo "$terraform_output" | jq -r '.cloudfront_id.value')
           s3_bucket=$(echo "$terraform_output" | jq -r '.s3_bucket.value')
 
-          echo "cloudfront_id=$cloudfront_id" > $GITHUB_OUTPUT
-          echo "s3_bucket=$s3_bucket" > $GITHUB_OUTPUT
+          echo "cloudfront_id=$cloudfront_id" >> $GITHUB_OUTPUT
+          echo "s3_bucket=$s3_bucket" >> $GITHUB_OUTPUT
 
       - name: Upload files to S3
         working-directory: ./react
