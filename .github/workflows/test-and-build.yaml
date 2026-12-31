@@ -1,0 +1,51 @@
+name: Test and Build Workflow
+on:
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  python-pytest:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./fastapi
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.13
+
+      - name: Local API Test
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+          pytest
+
+  react-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./react
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build

@@ -1,7 +1,8 @@
 # cloudjex (MarkdownEditor)
 
 ## CICD Status
-[![CICD Workflow](https://github.com/katagiri1999/cloudjex/actions/workflows/cicd.yaml/badge.svg)](https://github.com/katagiri1999/cloudjex/actions/workflows/cicd.yaml)
+- [![Deploy Workflow](https://github.com/katagiri1999/cloudjex/actions/workflows/deploy.yaml/badge.svg)](https://github.com/katagiri1999/cloudjex/actions/workflows/deploy.yaml)
+- [![Test Workflow](https://github.com/katagiri1999/cloudjex/actions/workflows/test-and-build.yaml/badge.svg)](https://github.com/katagiri1999/cloudjex/actions/workflows/test-and-build.yaml)
 
 ## Summary
 - markdown管理アプリ用のPublicRepository

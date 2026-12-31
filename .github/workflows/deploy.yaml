@@ -1,4 +1,4 @@
-name: CICD Workflow
+name: Deploy Workflow
 on:
   push:
     branches:
@@ -11,7 +11,12 @@ env:
   TF_VAR_CLOUDJEX_SMTP_PASSWORD: ${{ secrets.CLOUDJEX_SMTP_PASSWORD }}
 
 jobs:
-  fastapi:
+  test-and-build:
+    uses: ./.github/workflows/test-and-build.yaml
+    secrets: inherit
+
+  deploy-fastapi:
+    needs: test-and-build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -32,13 +37,6 @@ jobs:
         with:
           python-version: 3.13
 
-      - name: Local API Test
-        working-directory: ./fastapi
-        run: |
-          pip install -r requirements.txt
-          pip install pytest
-          pytest
-
       - name: Build Lambda package
         working-directory: ./fastapi
         run: |
@@ -56,7 +54,8 @@ jobs:
         working-directory: ./.tf/fastapi
         run: terraform apply -auto-approve
 
-  react:
+  deploy-react:
+    needs: test-and-build
     runs-on: ubuntu-latest
     defaults:
       run:
