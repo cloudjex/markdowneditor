@@ -1,4 +1,5 @@
 import secrets
+import time
 
 import config
 from fastapi import APIRouter, Depends
@@ -24,14 +25,34 @@ db_client = DynamoDBClient()
         401: config.RES_401,
         403: config.RES_403,
         422: config.RES_422,
+        423: config.RES_423,
     },
 )
 async def func(
     req: req.SignIn,
 ):
     user = db_client.get_user(email=req.email)
-    if not user or not BcryptClient().verify(req.password, user.password):
+    if not user:
         raise errors.UnauthorizedError
+
+    # count before checking the password so parallel requests cannot exceed the limit.
+    now = int(time.time())
+    attempts = db_client.count_signin_attempt(req.email, now)
+    if attempts is None:
+        raise errors.LockedError
+
+    verified = attempts <= config.SIGNIN_MAX_FAILURES and BcryptClient().verify(
+        req.password, user.password
+    )
+    if not verified:
+        if attempts < config.SIGNIN_MAX_FAILURES:
+            raise errors.UnauthorizedError
+        else:
+            # the counter restarts once the lock expires.
+            db_client.put_signin_state(req.email, 0, now + config.SIGNIN_LOCK_SECONDS)
+            raise errors.LockedError
+
+    db_client.put_signin_state(req.email, 0, 0)
 
     if not user.options.enabled:
         raise errors.ForbiddenError
@@ -94,6 +115,8 @@ async def func(
         options={
             "enabled": False,
             "otp": f"{secrets.randbelow(1000000):06d}",
+            "signin_failures": 0,
+            "locked_until": 0,
         },
     )
 

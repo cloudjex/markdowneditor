@@ -27,3 +27,7 @@ class NotFoundError(BaseExceptionClass):
 
 class ConflictError(BaseExceptionClass):
     pass
+
+
+class LockedError(BaseExceptionClass):
+    pass

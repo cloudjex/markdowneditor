@@ -1,3 +1,13 @@
+import time
+from uuid import uuid4
+
+import pytest
+
+import config
+from lib.bcrypt_client import BcryptClient
+from models.user import User
+from routers.auth import db_client
+
 from .conftest import EMAIL, GROUP_ID, PASSWORD, fa_client
 
 
@@ -44,6 +54,61 @@ class TestSigninFail:
         assert res.status_code == 422
 
 
+class TestSigninLock:
+    @pytest.fixture
+    def lock_user(self):
+        # a throwaway account, so that the shared test account is never locked.
+        user = User(
+            email=f"lock-{uuid4()}@cloudjex.com",
+            password=BcryptClient().hash(PASSWORD),
+            groups=[],
+            options={
+                "enabled": True,
+                "otp": "",
+                "signin_failures": 0,
+                "locked_until": 0,
+            },
+        )
+        db_client.put_user(user)
+        yield user
+        db_client.delete_user(user)
+
+    def signin(self, email: str, password: str) -> int:
+        res = fa_client.post(
+            url="/api/signin",
+            json={"email": email, "password": password},
+        )
+        return res.status_code
+
+    def test_lock_after_consecutive_failures(self, lock_user):
+        for _ in range(config.SIGNIN_MAX_FAILURES - 1):
+            assert self.signin(lock_user.email, "invalid_password") == 401
+        assert self.signin(lock_user.email, "invalid_password") == 423
+
+        # even the correct password is rejected while locked.
+        assert self.signin(lock_user.email, PASSWORD) == 423
+
+    def test_success_resets_failures(self, lock_user):
+        for _ in range(config.SIGNIN_MAX_FAILURES - 1):
+            assert self.signin(lock_user.email, "invalid_password") == 401
+        assert self.signin(lock_user.email, PASSWORD) == 200
+        assert db_client.get_user(lock_user.email).options.signin_failures == 0
+        assert self.signin(lock_user.email, "invalid_password") == 401
+
+    def test_expired_lock(self, lock_user):
+        db_client.put_signin_state(lock_user.email, 0, int(time.time()) - 1)
+
+        assert self.signin(lock_user.email, "invalid_password") == 401
+        assert self.signin(lock_user.email, PASSWORD) == 200
+
+    def test_attempts_over_limit_skip_password_check(self, lock_user):
+        # parallel requests can use up the attempts before the lock is written.
+        db_client.put_signin_state(lock_user.email, config.SIGNIN_MAX_FAILURES, 0)
+
+        assert self.signin(lock_user.email, PASSWORD) == 423
+        assert db_client.get_user(lock_user.email).options.locked_until > time.time()
+
+
 class TestSigninGroupSuccess:
     def test_signin_group_with_user_token(self, user_token):
         res = fa_client.post(
@@ -88,6 +153,25 @@ class TestSigninGroupFail:
             json={},
         )
         assert res.status_code == 422
+
+
+class TestSignupSuccess:
+    def test_signup(self, monkeypatch):
+        monkeypatch.setattr(
+            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
+        )
+        email = f"signup-{uuid4()}@cloudjex.com"
+
+        res = fa_client.post(
+            url="/api/signup",
+            json={"email": email, "password": "password123"},
+        )
+        user = db_client.get_user(email)
+        db_client.delete_user(user)
+
+        assert res.status_code == 200
+        assert user.options.signin_failures == 0
+        assert user.options.locked_until == 0
 
 
 class TestSignupFail:

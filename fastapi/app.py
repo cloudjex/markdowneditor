@@ -103,3 +103,8 @@ async def exception_handler(_, exc: errors.NotFoundError):
 @app.exception_handler(errors.ConflictError)
 async def exception_handler(_, exc: errors.ConflictError):
     return JSONResponse(status_code=409, content={"detail": exc.error_code})
+
+
+@app.exception_handler(errors.LockedError)
+async def exception_handler(_, exc: errors.LockedError):
+    return JSONResponse(status_code=423, content={"detail": exc.error_code})
