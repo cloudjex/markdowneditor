@@ -37,7 +37,11 @@ function Signin() {
           { email: data.email, password: data.password }
         );
         if (!signinRes.ok) {
-          setSigninError("メールアドレスまたはパスワードが正しくありません");
+          setSigninError(
+            signinRes.status === 423
+              ? "サインインに続けて失敗したため、アカウントを一時的にロックしました。しばらくしてからお試しください。"
+              : "メールアドレスまたはパスワードが正しくありません"
+          );
           return;
         }
 
