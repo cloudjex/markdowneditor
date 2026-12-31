@@ -32,16 +32,6 @@ export interface IdToken {
   id_token: string;
 };
 
-export interface User {
-  email: string;
-  password: string;
-  groups: string[];
-  options: {
-    enabled: boolean;
-    otp: string;
-  }
-};
-
 export interface Group {
   group_id: string;
   group_name: string;

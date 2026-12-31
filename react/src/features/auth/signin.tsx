@@ -1,153 +1,115 @@
-import {
-  Alert, Button, Container, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Select, TextField
-} from "@mui/material";
+import { Alert, Button, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 
+import CreateGroupDialog from "@/features/auth/create_group_dialog";
+import SelectGroupDialog from "@/features/auth/select_group_dialog";
 import RequestHandler from "@/lib/request_handler";
 import type { Group, IdToken, SigninForm, Tree } from "@/lib/types";
-import loadingState from "@/store/loading_store";
+import { withLoading } from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
+
+const OPEN_GROUP_ERROR = "User Groupを開けませんでした。もう一度お試しください。";
 
 function Signin() {
   const navigate = useNavigate();
   const { idToken, setIdToken, groups, setGroups, setEmail, resetUserState, setTree } = userStore();
-  const { setLoading } = loadingState();
-  const [signinError, setSigninError] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<SigninForm>();
-
+  const [signinError, setSigninError] = useState("");
   const [dialogKind, setDialogKind] = useState<"closed" | "select-group" | "create-group">("closed");
-  const [stateGroupId, setStateGroupId] = useState("");
-  const [signinWithGroupError, setSigninWithGroupError] = useState("");
-  const [groupName, setGroupName] = useState("");
-  const [createGroupError, setCreateGroupError] = useState("");
+  const [selectedGroupId, setSelectedGroupId] = useState("");
+  const [groupError, setGroupError] = useState("");
 
   useEffect(() => {
     resetUserState();
   }, []);
 
-  async function onSubmit(data: SigninForm) {
-    setLoading(true);
-    setSigninError(false);
-
-    const requests = new RequestHandler();
-    const signinRes = await requests.post<IdToken>(
-      `/api/signin`,
-      { email: data.email, password: data.password }
-    );
-
-    if (!signinRes.ok) {
-      setSigninError(true);
-      setLoading(false);
-      throw new Error("signin error");
-    };
-
-    requests.idToken = signinRes.body.id_token;
-
-    const userRes = await requests.get<Group[]>(
-      `/api/groups`,
-    );
-
-    if (!userRes.ok) {
-      setSigninError(true);
-      setLoading(false);
-      throw new Error("get groups error");
-    };
-
-    setLoading(false);
-    setGroups(userRes.body);
-    setStateGroupId(userRes.body[0]?.group_id ?? "");
-    setIdToken(signinRes.body.id_token);
-    setEmail(data.email);
-    setDialogKind("select-group");
-  };
-
-  async function signinWithUserGroup(groupId: string) {
-    if (!groupId) {
-      setSigninWithGroupError("User Groupを選択してください");
-      return;
-    }
-
-    setSigninWithGroupError("");
-    setLoading(true);
+  async function signin(data: SigninForm) {
+    setSigninError("");
 
     try {
-      const requests = new RequestHandler(idToken);
-      const signinRes = await requests.post<IdToken>(
-        `/api/signin/group`,
-        { group_id: groupId }
-      );
+      await withLoading(async () => {
+        const requests = new RequestHandler();
+        const signinRes = await requests.post<IdToken>(
+          `/api/signin`,
+          { email: data.email, password: data.password }
+        );
+        if (!signinRes.ok) {
+          setSigninError("メールアドレスまたはパスワードが正しくありません");
+          return;
+        }
 
-      if (!signinRes.ok) {
-        setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
-        return;
-      }
+        requests.idToken = signinRes.body.id_token;
+        const groupsRes = await requests.get<Group[]>(`/api/groups`);
+        if (!groupsRes.ok) {
+          throw new Error("get groups error");
+        }
 
-      requests.idToken = signinRes.body.id_token;
-      const treeRes = await requests.get<Tree>(
-        `/api/tree`,
-      );
-
-      if (!treeRes.ok) {
-        setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
-        return;
-      }
-
-      setIdToken(signinRes.body.id_token);
-      setTree(treeRes.body);
-      setDialogKind("closed");
-      navigate(`/node/${treeRes.body.node_id}`);
+        setGroups(groupsRes.body);
+        setSelectedGroupId(groupsRes.body[0]?.group_id ?? "");
+        setIdToken(signinRes.body.id_token);
+        setEmail(data.email);
+        setGroupError("");
+        setDialogKind("select-group");
+      });
 
     } catch (error) {
-      console.error("signin with user group error", error);
-      setSigninWithGroupError("User Groupを開けませんでした。もう一度お試しください。");
-
-    } finally {
-      setLoading(false);
+      console.error("signin error", error);
+      setSigninError("サインインできませんでした。もう一度お試しください。");
     }
   }
 
-  async function createUserGroup() {
-    const name = groupName.trim();
-    if (!name) {
-      setCreateGroupError("User Group名を入力してください。");
+  async function signinWithUserGroup(groupId: string) {
+    if (!groupId) {
+      setGroupError("User Groupを選択してください");
       return;
     }
 
-    setCreateGroupError("");
-    setLoading(true);
+    setGroupError("");
 
     try {
-      const requests = new RequestHandler(idToken);
-      const res = await requests.post<Group>(
-        `/api/groups`,
-        { group_name: name }
-      );
+      await withLoading(async () => {
+        const requests = new RequestHandler(idToken);
+        const signinRes = await requests.post<IdToken>(
+          `/api/signin/group`,
+          { group_id: groupId }
+        );
+        if (!signinRes.ok) {
+          setGroupError(OPEN_GROUP_ERROR);
+          return;
+        }
 
-      if (!res.ok) {
-        setCreateGroupError("User Groupを作成できませんでした。入力内容を確認してください。");
-        return;
-      }
+        requests.idToken = signinRes.body.id_token;
+        const treeRes = await requests.get<Tree>(`/api/tree`);
+        if (!treeRes.ok) {
+          setGroupError(OPEN_GROUP_ERROR);
+          return;
+        }
 
-      setGroups([...groups, res.body]);
-      setStateGroupId(res.body.group_id);
-      setDialogKind("select-group");
-      await signinWithUserGroup(res.body.group_id);
+        setIdToken(signinRes.body.id_token);
+        setTree(treeRes.body);
+        setDialogKind("closed");
+        navigate(`/node/${treeRes.body.node_id}`);
+      });
 
     } catch (error) {
-      console.error("create user group error", error);
-      setCreateGroupError("User Groupを作成できませんでした。もう一度お試しください。");
-
-    } finally {
-      setLoading(false);
+      console.error("signin with user group error", error);
+      setGroupError(OPEN_GROUP_ERROR);
     }
+  }
+
+  async function openCreatedGroup(group: Group) {
+    setGroups([...groups, group]);
+    setSelectedGroupId(group.group_id);
+    setDialogKind("select-group");
+    await signinWithUserGroup(group.group_id);
   }
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(signin)}>
         <TextField
           label="メールアドレス"
           fullWidth
@@ -182,95 +144,29 @@ function Signin() {
 
         {signinError && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            メールアドレスまたはパスワードが正しくありません
+            {signinError}
           </Alert>
         )}
       </form>
 
-      <Dialog onClose={() => setDialogKind("closed")} open={dialogKind === "select-group"}>
-        <DialogTitle>
-          {groups.length > 0
-            ? "User Groupを選択してください"
-            : "User Groupを作成してください"}
-        </DialogTitle>
+      <SelectGroupDialog
+        open={dialogKind === "select-group"}
+        groups={groups}
+        selectedGroupId={selectedGroupId}
+        error={groupError}
+        onSelect={setSelectedGroupId}
+        onSubmit={() => signinWithUserGroup(selectedGroupId)}
+        onCreate={() => setDialogKind("create-group")}
+        onClose={() => setDialogKind("closed")}
+      />
 
-        {groups.length > 0 && (
-          <Container>
-            <Select
-              value={stateGroupId}
-              label="User Group"
-              onChange={(e) => setStateGroupId(e.target.value)}
-              sx={{ width: "100%" }}
-            >
-              {groups.map((group) => (
-                <MenuItem key={group.group_id} value={group.group_id}>{group.group_name}</MenuItem>
-              ))}
-            </Select>
-
-            {signinWithGroupError && (
-              <Alert severity="error" sx={{ mt: 2 }}>
-                {signinWithGroupError}
-              </Alert>
-            )}
-          </Container>
-        )}
-
-        <DialogActions>
-          <Button
-            onClick={() => {
-              setGroupName("");
-              setCreateGroupError("");
-              setDialogKind("create-group");
-            }}
-          >
-            新しいUser Groupを作成
-          </Button>
-          {groups.length > 0 && (
-            <Button
-              autoFocus
-              onClick={() => signinWithUserGroup(stateGroupId)}
-            >
-              OK
-            </Button>
-          )}
-        </DialogActions>
-
-      </Dialog>
-
-      <Dialog onClose={() => setDialogKind("select-group")} open={dialogKind === "create-group"} fullWidth>
-        <DialogTitle>
-          User Groupを作成
-        </DialogTitle>
-
-        <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            margin="dense"
-            label="User Group名"
-            value={groupName}
-            onChange={(e) => setGroupName(e.target.value)}
-          />
-
-          {createGroupError && (
-            <Alert severity="error" sx={{ mt: 2 }}>
-              {createGroupError}
-            </Alert>
-          )}
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={() => setDialogKind("select-group")}>
-            キャンセル
-          </Button>
-          <Button autoFocus onClick={createUserGroup}>
-            作成して開く
-          </Button>
-        </DialogActions>
-      </Dialog>
-
+      <CreateGroupDialog
+        open={dialogKind === "create-group"}
+        onCreated={openCreatedGroup}
+        onClose={() => setDialogKind("select-group")}
+      />
     </>
   );
-};
+}
 
 export default Signin;

@@ -1,44 +1,43 @@
 import { useState } from "react";
 
-import type RequestHandler from "@/lib/request_handler";
+import RequestHandler from "@/lib/request_handler";
 import type { APIResponse, Tree } from "@/lib/types";
-import loadingState from "@/store/loading_store";
+import { withLoading } from "@/store/loading_store";
 import userStore from "@/store/user_store";
 
 
-function useTreeUpdate(requests: RequestHandler) {
-  const { setTree } = userStore();
-  const { setLoading } = loadingState();
+// Runs a page operation and then refreshes the tree.
+function useTreeUpdate() {
+  const { idToken, setTree } = userStore();
   const [requestError, setRequestError] = useState("");
   const [refreshFailed, setRefreshFailed] = useState(false);
-
-  function resetRequestError() {
-    setRequestError("");
-    setRefreshFailed(false);
-  }
+  const requests = new RequestHandler(idToken);
 
   async function updateTree(
-    action: () => Promise<APIResponse<unknown>>,
+    /* eslint-disable no-unused-vars */
+    action: (requests: RequestHandler) => Promise<APIResponse<unknown>>,
     onSuccess: () => void,
+    /* eslint-enable no-unused-vars */
   ): Promise<boolean> {
-    setLoading(true);
     setRequestError("");
     // avoid retrying an operation that succeeded when only the tree refresh failed.
     let updated = false;
 
     try {
-      const result = await action();
-      if (!result.ok) {
-        throw new Error("page update failed");
-      }
-      updated = true;
+      await withLoading(async () => {
+        const result = await action(requests);
+        if (!result.ok) {
+          throw new Error("page update failed");
+        }
+        updated = true;
 
-      const res = await requests.get<Tree>("/api/tree");
-      if (!res.ok) {
-        throw new Error("tree refresh failed");
-      }
-      setTree(res.body);
-      onSuccess();
+        const res = await requests.get<Tree>("/api/tree");
+        if (!res.ok) {
+          throw new Error("tree refresh failed");
+        }
+        setTree(res.body);
+        onSuccess();
+      });
       return true;
 
     } catch (error) {
@@ -48,13 +47,10 @@ function useTreeUpdate(requests: RequestHandler) {
         : "操作に失敗しました。もう一度お試しください。");
       setRefreshFailed(updated);
       return false;
-
-    } finally {
-      setLoading(false);
     }
   }
 
-  return { requestError, refreshFailed, resetRequestError, updateTree };
+  return { requestError, refreshFailed, updateTree };
 }
 
 export default useTreeUpdate;

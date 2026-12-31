@@ -24,4 +24,15 @@ const loadingState = create<LoadingState>()((set) => ({
   },
 }));
 
+// Shows the spinner while the task runs, even if the task throws.
+export async function withLoading<T>(task: () => Promise<T>): Promise<T> {
+  const { setLoading } = loadingState.getState();
+  setLoading(true);
+  try {
+    return await task();
+  } finally {
+    setLoading(false);
+  }
+}
+
 export default loadingState;

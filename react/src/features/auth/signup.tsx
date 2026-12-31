@@ -1,91 +1,55 @@
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Alert, Button, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import VerifyOtpDialog from "@/features/auth/verify_otp_dialog";
 import RequestHandler from "@/lib/request_handler";
 import type { SignupForm } from "@/lib/types";
-import loadingState from "@/store/loading_store";
+import { withLoading } from "@/store/loading_store";
 import userStore from '@/store/user_store';
 
 
 function Signup() {
   const { resetUserState, email, setEmail } = userStore();
-  const { setLoading } = loadingState();
-  const [signupError, setSignupError] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<SignupForm>();
-
-  // for otp dialog
-  const [otp, setOtp] = useState("");
+  const [signupError, setSignupError] = useState(false);
   const [otpDialogOpen, setOtpDialogOpen] = useState(false);
-  const [verifyError, setVerifyError] = useState(false);
 
   useEffect(() => {
     resetUserState();
   }, []);
 
-  async function onSubmit(data: SignupForm) {
+  async function signup(data: SignupForm) {
     if (data.password !== data.passwordConfirm) {
       setSignupError(true);
-      throw new Error("signup error");
-    };
-
-    setLoading(true);
-    setSignupError(false);
-
-    const requests = new RequestHandler();
-    const signupRes = await requests.post(
-      `/api/signup`,
-      { email: data.email, password: data.password }
-    );
-
-    if (!signupRes.ok) {
-      setSignupError(true);
-      setLoading(false);
-      throw new Error("signup error");
-    };
-
-    setEmail(data.email);
-    setLoading(false);
-
-    setOtpDialogOpen(true);
-  };
-
-  async function verifyEmail(otp: string) {
-    if (otp.length === 0) {
-      setVerifyError(true);
       return;
     }
 
-    setLoading(true);
-    setVerifyError(false);
+    setSignupError(false);
 
     try {
-      const requests = new RequestHandler();
-      const verifyRes = await requests.post(
-        `/api/signup/verify`,
-        { otp: otp, email: email }
-      );
+      const res = await withLoading(() => new RequestHandler().post(
+        `/api/signup`,
+        { email: data.email, password: data.password }
+      ));
 
-      if (!verifyRes.ok) {
-        setVerifyError(true);
+      if (!res.ok) {
+        setSignupError(true);
         return;
       }
 
-      setOtpDialogOpen(false);
-      window.location.reload();
+      setEmail(data.email);
+      setOtpDialogOpen(true);
 
     } catch (error) {
-      console.error("verify email error", error);
-      setVerifyError(true);
-
-    } finally {
-      setLoading(false);
+      console.error("signup error", error);
+      setSignupError(true);
     }
   }
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(signup)}>
         <TextField
           label="メールアドレス"
           fullWidth
@@ -137,39 +101,9 @@ function Signup() {
         )}
       </form>
 
-      {otpDialogOpen && (
-        <Dialog
-          open={otpDialogOpen}
-          onClose={() => setOtpDialogOpen(false)}
-        >
-          <DialogTitle
-            sx={{ fontSize: "1rem" }}
-          >
-            メールアドレスに送信されたOTPを入力してください
-          </DialogTitle>
-
-          <DialogContent>
-            <TextField
-              label="OTP"
-              fullWidth
-              margin="normal"
-              onChange={(e) => setOtp(e.target.value)}
-            />
-
-            {verifyError && (
-              <Alert severity="error" sx={{ mt: 2 }}>
-                メール認証に失敗しました
-              </Alert>
-            )}
-          </DialogContent>
-
-          <DialogActions>
-            <Button onClick={() => verifyEmail(otp)}>OK</Button>
-          </DialogActions>
-        </Dialog>
-      )}
+      <VerifyOtpDialog open={otpDialogOpen} email={email} onClose={() => setOtpDialogOpen(false)} />
     </>
   );
-};
+}
 
 export default Signup;

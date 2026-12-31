@@ -1,31 +1,28 @@
 import { Breadcrumbs, Link } from '@mui/material';
 
-import TreeHandler from '@/lib/tree_handler';
+import { getPath } from '@/lib/tree';
 import type { Tree } from "@/lib/types";
 
 
 function Breadcrumb(props: { tree: Tree, nodeId: string }) {
-  const treeHandler = new TreeHandler(props.tree);
-
-  let parentNodes: Tree[] = [];
-  const parents = treeHandler.getParentNodeIds(props.nodeId);
-  parentNodes = parents.map((nodeId) => treeHandler.getNode(nodeId)).filter(node => node != null);
-  const thisNode = treeHandler.getNode(props.nodeId);
-  if (thisNode) parentNodes.push(thisNode);
+  const path = getPath(props.tree, props.nodeId);
 
   return (
     <Breadcrumbs separator="›" aria-label="breadcrumb">
-      {parentNodes.map((node, index) => (
-        <Link
-          key={node.node_id}
-          underline="none"
-          color={index === parentNodes.length - 1 ? "textDisabled" : "textSecondary"}
-          href={index === parentNodes.length - 1 ? undefined : `/node/${node.node_id}`}
-          aria-current={index === parentNodes.length - 1 ? "page" : undefined}
-        >
-          {node.label}
-        </Link>
-      ))}
+      {path.map((node, index) => {
+        const isCurrent = index === path.length - 1;
+        return (
+          <Link
+            key={node.node_id}
+            underline="none"
+            color={isCurrent ? "textDisabled" : "textSecondary"}
+            href={isCurrent ? undefined : `/node/${node.node_id}`}
+            aria-current={isCurrent ? "page" : undefined}
+          >
+            {node.label}
+          </Link>
+        );
+      })}
     </Breadcrumbs>
   );
 }
