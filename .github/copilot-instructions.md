@@ -28,7 +28,7 @@
   - コード内の定数は大文字で記載する
 - Python
   - スタイル
-    - `PEP8`, `Black Formatter`に準拠する
+    - `PEP8`, `Black Formatter`, `isort`に準拠する
     - その他のコーディングスタイルは一般的なPython記法に準拠する
     - 型ヒントを積極的に使用する
   - 実装
@@ -42,16 +42,19 @@
     - その他のコーディングスタイルは一般的なReact記法に準拠する
     - Any型の使用は避け、必要な場合は適切な型定義を行う
 
-## Project管理
-- タスク管理はGitHub Projectsの`cloudjex pj`を使用
-- タスクはissueとして作成し、Backlogカラムに配置
-
-## ブランチ戦略
-- `main`ブランチは常に安定した状態を保ち、リリース可能なコードのみを含む
-- ブランチはissueごとに作成し、命名規則は`feature/issue#<issue-number>`とする（例: `feature/issue#123`）
-- プルリクエストは、コードレビューを経て`main`ブランチにマージされる前に、少なくとも1人のレビュアーによって承認される必要がある
-- マージ前に、すべてのテストが成功することを確認する
-- マージ後は、関連するissueをクローズする
+## Project管理/Branch戦略
+- Task管理
+  - Task管理はGitHub Projectsの`cloudjex pj`を使用
+  - Taskはissueとして作成し、Backlogカラムに配置
+  - Taskは関連するLabelを1つ以上付与する
+- Branch
+  - main Branchは常に安定した状態を保ち、リリース可能なコードのみを含む
+  - Branchはissueごとに作成し、Branch名は`feature/issue#<issue-number>`とする（例: `feature/issue#123`）
+- Pull Request
+  - Pull Requestは、関連するissueを紐付けて作成する
+  - Pull Requestは、コードレビューを経てmain Branchにマージされる前に、少なくとも1人のレビュアーによって承認される必要がある
+  - Merge前に、すべてのテストが成功していることを確認する
+  - Merge後は、関連するissueをCloseする (Pull RequestをMergeすることで自動でCloseされる)
 
 ## 権限設定
 - Git, NPM, PIPなどのRead操作は確認不要で実行してください
