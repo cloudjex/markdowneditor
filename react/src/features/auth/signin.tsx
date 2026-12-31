@@ -14,7 +14,7 @@ import userStore from '@/store/user_store';
 function Signin() {
   const navigate = useNavigate();
   const { idToken, setIdToken, groups, setGroups, setEmail, resetUserState, setTree } = userStore();
-  const { setLoading, resetLoadingState } = loadingState();
+  const { setLoading } = loadingState();
   const [signinError, setSigninError] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<SigninForm>();
 
@@ -26,7 +26,6 @@ function Signin() {
 
   useEffect(() => {
     resetUserState();
-    resetLoadingState();
   }, []);
 
   async function onSubmit(data: SigninForm) {

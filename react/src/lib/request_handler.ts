@@ -43,35 +43,19 @@ class RequestHandler {
 
     let apiUrl = `${this.apiHost}${url}`;
 
-    console.group("API Request", `[${method}]: ${apiUrl}`);
-    // redact only the logged copy so the authorization header still reaches the API.
-    const loggedHeaders = { ...headers };
-    if (loggedHeaders.Authorization) {
-      loggedHeaders.Authorization = "[REDACTED]";
-    }
-    console.log("Headers", loggedHeaders);
-
-    let detail;
+    let detail: RequestInit;
     if (method === "GET" || method === "DELETE") {
       detail = {
         method,
         headers,
       };
       apiUrl = `${apiUrl}?${new URLSearchParams(params as Record<string, string>)}`;
-      console.log("Params", params);
     } else {
       detail = {
         method,
         headers,
         body: JSON.stringify(params),
       };
-      const loggedParams = Object.fromEntries(
-        Object.entries(params).map(([key, value]) => [
-          key,
-          /password/i.test(key) ? "[REDACTED]" : value,
-        ]),
-      );
-      console.log("Body", loggedParams);
     }
 
     const res = await fetch(apiUrl, detail);
@@ -84,8 +68,11 @@ class RequestHandler {
       ? { ...response, ok: true, body: body as T }
       : { ...response, ok: false, body };
 
-    console.log("Response", result);
-    console.groupEnd();
+    // Responses contain tokens and note text, so log them only during development.
+    // Request bodies are never logged because they contain passwords and OTPs.
+    if (import.meta.env.DEV) {
+      console.debug(`[${method}] ${apiUrl}`, { status: res.status, body });
+    }
     return result;
   };
 }

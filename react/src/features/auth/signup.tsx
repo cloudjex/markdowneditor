@@ -10,7 +10,7 @@ import userStore from '@/store/user_store';
 
 function Signup() {
   const { resetUserState, email, setEmail } = userStore();
-  const { setLoading, resetLoadingState } = loadingState();
+  const { setLoading } = loadingState();
   const [signupError, setSignupError] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm<SignupForm>();
 
@@ -21,7 +21,6 @@ function Signup() {
 
   useEffect(() => {
     resetUserState();
-    resetLoadingState();
   }, []);
 
   async function onSubmit(data: SignupForm) {
