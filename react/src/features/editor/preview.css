@@ -103,6 +103,12 @@
     margin-inline: 0;
   }
 
+  blockquote:not(.markdown-admonition) {
+    padding: 0 16px;
+    border-left: 4px solid rgb(210, 215, 222);
+    color: rgb(87, 96, 106);
+  }
+
   .markdown-admonition {
     padding: 10px 16px;
     border-left-width: 4px;
