@@ -3,7 +3,7 @@ import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 
-import TreeHandler from '@/lib/tree_handler';
+import { getPath } from '@/lib/tree';
 import type { Tree } from '@/lib/types';
 
 
@@ -11,8 +11,7 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
   const navigate = useNavigate();
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
 
-  const treeHandler = new TreeHandler(props.tree);
-  const parents = treeHandler.getParentNodeIds(props.nodeId);
+  const parents = getPath(props.tree, props.nodeId).slice(0, -1).map((node) => node.node_id);
   // keep the selected node visible while preserving manually expanded branches.
   const displayedExpanded = [
     ...new Set([props.tree.node_id, ...expandedItems, ...parents]),

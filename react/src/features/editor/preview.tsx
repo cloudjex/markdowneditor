@@ -1,5 +1,5 @@
 import "highlight.js/styles/github-dark.css";
-import "@/css/preview.css";
+import "@/features/editor/preview.css";
 
 import { Box } from "@mui/material";
 import ReactMarkdown from "react-markdown";

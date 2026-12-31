@@ -2,17 +2,17 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
-import Loading from '@/components/loading/loading';
-import Auth from '@/views/auth';
-import Node from '@/views/node';
+import Loading from '@/components/loading';
+import AuthPage from '@/pages/auth_page';
+import NodePage from '@/pages/node_page';
 
 
 export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Auth />} />
-        <Route path="/node/:node_id" element={<Node />} />
+        <Route path="/" element={<AuthPage />} />
+        <Route path="/node/:node_id" element={<NodePage />} />
       </Routes>
     </Router>
   );

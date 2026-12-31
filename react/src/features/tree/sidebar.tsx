@@ -2,8 +2,8 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { Container, Drawer, IconButton, Tooltip, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import Explorer from '@/components/side_bar/explorer';
-import TreeUpdate from '@/components/side_bar/tree_update';
+import Explorer from '@/features/tree/explorer';
+import TreeActions from '@/features/tree/tree_actions';
 import type { Tree } from "@/lib/types";
 
 
@@ -45,7 +45,7 @@ function Sidebar(props: { tree: Tree, nodeId: string }) {
             Explorer
           </Typography>
 
-          <TreeUpdate tree={props.tree} nodeId={props.nodeId} />
+          <TreeActions tree={props.tree} nodeId={props.nodeId} />
           <Explorer tree={props.tree} nodeId={props.nodeId} />
 
         </Container>

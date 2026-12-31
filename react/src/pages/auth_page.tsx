@@ -1,12 +1,12 @@
 import { Box, Container, Paper, Tab, Tabs, Typography } from "@mui/material";
 import { useState } from "react";
 
-import Signin from "@/components/auth/signin";
-import Signup from "@/components/auth/signup";
-import Header from "@/components/header/header";
+import Header from "@/components/header";
+import Signin from "@/features/auth/signin";
+import Signup from "@/features/auth/signup";
 
 
-function Auth() {
+function AuthPage() {
   const [tab, setTab] = useState(0);
 
   return (
@@ -65,4 +65,4 @@ function Auth() {
   );
 };
 
-export default Auth;
+export default AuthPage;
