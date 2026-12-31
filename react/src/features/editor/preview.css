@@ -40,9 +40,145 @@
   }
 
   /* Code */
-  code {
-    padding: 7px;
-    font-size: larger;
-    border-radius: 5px;
+  :not(pre) > code {
+    padding: 0.2em 0.4em;
+    font-size: 0.9em;
+    border: 1px solid rgb(210, 215, 222);
+    border-radius: 6px;
+    background-color: rgb(246, 248, 250);
+    color: rgb(207, 34, 46);
+  }
+
+  pre {
+    position: relative;
+    overflow: auto;
+    border: 1px solid rgb(33, 38, 45);
+    border-radius: 8px;
+    background-color: rgb(13, 17, 23);
+  }
+
+  pre code {
+    display: block;
+    padding: 16px;
+    font-size: 1.125em;
+  }
+
+  .code-copy-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    color: rgb(201, 209, 217);
+    background-color: rgb(33, 38, 45);
+  }
+
+  .code-copy-button:hover {
+    color: white;
+    background-color: rgb(48, 54, 61);
+  }
+
+  /* Foldable content */
+  details {
+    margin: 1em 0;
+    border: 1px solid rgb(210, 215, 222);
+    border-radius: 8px;
+  }
+
+  summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    font-weight: 600;
+  }
+
+  details[open] summary {
+    border-bottom: 1px solid rgb(210, 215, 222);
+  }
+
+  details > :not(summary) {
+    margin-inline: 12px;
+  }
+
+  /* Blockquote and admonitions */
+  blockquote {
+    margin-inline: 0;
+  }
+
+  blockquote:not(.markdown-admonition) {
+    padding: 0 16px;
+    border-left: 4px solid rgb(210, 215, 222);
+    color: rgb(87, 96, 106);
+  }
+
+  .markdown-admonition {
+    padding: 10px 16px;
+    border-left-width: 4px;
+    font-size: 0.9em;
+  }
+
+  .markdown-admonition-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 1.111111em;
+    font-weight: 500;
+  }
+
+  .markdown-admonition-title .MuiSvgIcon-root {
+    flex-shrink: 0;
+    font-size: 1.25em;
+  }
+
+  .markdown-admonition > p:first-of-type {
+    margin-top: 0;
+  }
+
+  .markdown-admonition > p:last-child {
+    margin-bottom: 0;
+  }
+
+  .markdown-admonition-note {
+    border-left: 4px solid rgb(9, 105, 218);
+    background-color: rgb(240, 246, 255);
+  }
+
+  .markdown-admonition-tip {
+    border-left: 4px solid rgb(26, 127, 55);
+    background-color: rgb(246, 255, 237);
+  }
+
+  .markdown-admonition-important {
+    border-left: 4px solid rgb(130, 80, 223);
+    background-color: rgb(249, 244, 255);
+  }
+
+  .markdown-admonition-warning {
+    border-left: 4px solid rgb(154, 103, 0);
+    background-color: rgb(255, 248, 230);
+  }
+
+  .markdown-admonition-caution {
+    border-left: 4px solid rgb(207, 34, 46);
+    background-color: rgb(255, 245, 245);
+  }
+
+  .markdown-admonition-note > .markdown-admonition-title {
+    color: rgb(9, 105, 218);
+  }
+
+  .markdown-admonition-tip > .markdown-admonition-title {
+    color: rgb(26, 127, 55);
+  }
+
+  .markdown-admonition-important > .markdown-admonition-title {
+    color: rgb(130, 80, 223);
+  }
+
+  .markdown-admonition-warning > .markdown-admonition-title {
+    color: rgb(154, 103, 0);
+  }
+
+  .markdown-admonition-caution > .markdown-admonition-title {
+    color: rgb(207, 34, 46);
   }
 }
