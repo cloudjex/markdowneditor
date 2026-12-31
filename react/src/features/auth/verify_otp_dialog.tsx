@@ -4,18 +4,21 @@ import { useState } from "react";
 import RequestHandler from "@/lib/request_handler";
 import { withLoading } from "@/store/loading_store";
 
+const OTP_ATTEMPTS_EXCEEDED_ERROR = "OTPの認証に5回失敗しました。もう一度サインアップしてください。";
+const OTP_VERIFICATION_ERROR = "メール認証に失敗しました";
+
 
 function VerifyOtpForm(props: { email: string, onVerified: () => void }) {
   const [otp, setOtp] = useState("");
-  const [verifyError, setVerifyError] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
 
   async function verifyEmail() {
     if (!otp) {
-      setVerifyError(true);
+      setVerifyError(OTP_VERIFICATION_ERROR);
       return;
     }
 
-    setVerifyError(false);
+    setVerifyError("");
 
     try {
       const res = await withLoading(() => new RequestHandler().post(
@@ -24,7 +27,11 @@ function VerifyOtpForm(props: { email: string, onVerified: () => void }) {
       ));
 
       if (!res.ok) {
-        setVerifyError(true);
+        setVerifyError(
+          res.status === 403
+            ? OTP_ATTEMPTS_EXCEEDED_ERROR
+            : OTP_VERIFICATION_ERROR
+        );
         return;
       }
 
@@ -33,7 +40,7 @@ function VerifyOtpForm(props: { email: string, onVerified: () => void }) {
 
     } catch (error) {
       console.error("verify email error", error);
-      setVerifyError(true);
+      setVerifyError(OTP_VERIFICATION_ERROR);
     }
   }
 
@@ -56,7 +63,7 @@ function VerifyOtpForm(props: { email: string, onVerified: () => void }) {
 
         {verifyError && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            メール認証に失敗しました
+            {verifyError}
           </Alert>
         )}
       </DialogContent>
