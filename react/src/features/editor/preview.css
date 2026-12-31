@@ -115,6 +115,10 @@
     font-size: 0.9em;
   }
 
+  .markdown-admonition::before {
+    font-size: 1.111111em;
+  }
+
   .markdown-admonition-note {
     border-left: 4px solid rgb(9, 105, 218);
     background-color: rgb(240, 246, 255);
