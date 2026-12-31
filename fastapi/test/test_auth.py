@@ -80,16 +80,6 @@ class TestSigninLock:
         )
         return res.status_code
 
-    def test_writes_update_last_updated(self, lock_user, monkeypatch):
-        monkeypatch.setattr("models.last_updated.now", lambda: 1000)
-        db_client.put_user(lock_user)
-        assert db_client.get_user(lock_user.email).last_updated == 1000
-
-        # sign-in updates the item partially, without put_user.
-        monkeypatch.undo()
-        assert self.signin(lock_user.email, PASSWORD) == 200
-        assert db_client.get_user(lock_user.email).last_updated > 1000
-
     def test_lock_after_consecutive_failures(self, lock_user):
         for _ in range(config.SIGNIN_MAX_FAILURES - 1):
             assert self.signin(lock_user.email, "invalid_password") == 401

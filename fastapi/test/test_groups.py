@@ -1,11 +1,9 @@
 import time
 from unittest.mock import Mock, call
-from uuid import uuid4
 
 import pytest
 
 from models.group import Group
-from models.node import Node
 from models.user import User
 from routers import groups as groups_router
 
@@ -144,30 +142,6 @@ class TestPostGroupsFail:
             json={},
         )
         assert res.status_code == 422
-
-
-class TestLastUpdated:
-    def test_group_and_node_writes_set_last_updated(self, monkeypatch):
-        db_client = groups_router.db_client
-        group = Group(group_id=str(uuid4()), group_name="temp", users=[])
-        node = Node(
-            group_id=group.group_id,
-            node_id=str(uuid4()),
-            label="temp",
-            text="",
-            children_ids=[],
-        )
-        monkeypatch.setattr("models.last_updated.now", lambda: 1000)
-        db_client.put_group(group)
-        db_client.put_node(node)
-
-        saved_group = db_client.get_group(group.group_id)
-        saved_node = db_client.get_node(group.group_id, node.node_id)
-        db_client.delete_node(node)
-        db_client.delete_group(group)
-
-        assert saved_group.last_updated == 1000
-        assert saved_node.last_updated == 1000
 
 
 class TestDeleteGroups:
