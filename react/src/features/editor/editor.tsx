@@ -1,5 +1,5 @@
 import "easymde/dist/easymde.min.css";
-import "@/css/editor.css";
+import "@/features/editor/editor.css";
 
 import { Alert, Box, Snackbar } from "@mui/material";
 import type EasyMDE from "easymde";
@@ -7,10 +7,10 @@ import type { Options } from "easymde";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SimpleMde from "react-simplemde-editor";
 
-import Breadcrumb from "@/components/editor/breadcrumbs";
-import EditorHeader from "@/components/editor/editor_header";
-import EditorToolbar from "@/components/editor/editor_toolbar";
-import Preview from "@/components/editor/preview";
+import EditorHeader from "@/features/editor/editor_actions";
+import EditorToolbar from "@/features/editor/editor_toolbar";
+import Preview from "@/features/editor/preview";
+import Breadcrumb from "@/features/tree/breadcrumbs";
 import RequestHandler from "@/lib/request_handler";
 import TreeHandler from "@/lib/tree_handler";
 import type { Node, Tree } from "@/lib/types";

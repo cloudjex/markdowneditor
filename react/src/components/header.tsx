@@ -1,7 +1,7 @@
 import { AppBar, Toolbar, Typography } from '@mui/material';
 
-import Profile from '@/components/header/profile';
-import Sidebar from '@/components/side_bar/sidebar';
+import AccountMenu from '@/features/account/account_menu';
+import Sidebar from '@/features/tree/sidebar';
 import type { Tree } from "@/lib/types";
 
 
@@ -27,7 +27,7 @@ function Header(props: { tree?: Tree, nodeId?: string }) {
         </Typography>
 
         {props.tree && props.nodeId &&
-          <Profile />
+          <AccountMenu />
         }
 
       </Toolbar>

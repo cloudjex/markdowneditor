@@ -1,12 +1,12 @@
 import { Box, Container } from "@mui/material";
 import { useParams } from "react-router-dom";
 
-import Editor from "@/components/editor/editor";
-import Header from "@/components/header/header";
+import Header from "@/components/header";
+import Editor from "@/features/editor/editor";
 import userStore from '@/store/user_store';
 
 
-function Node() {
+function NodePage() {
   const { tree } = userStore();
   const nodeId = useParams<{ node_id: string }>().node_id || "";
 
@@ -24,4 +24,4 @@ function Node() {
   );
 };
 
-export default Node;
+export default NodePage;
