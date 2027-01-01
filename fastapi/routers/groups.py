@@ -89,7 +89,7 @@ async def func(
     default_node = Node(
         group_id=group_id,
         node_id=str(uuid4()),
-        label="Default",
+        label=req.group_name,
         text="",
         children_ids=[],
     )

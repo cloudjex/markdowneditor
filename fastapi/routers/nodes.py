@@ -93,6 +93,7 @@ async def func(
     summary="Put node",
     response_model=Node,
     responses={
+        400: config.RES_400,
         401: config.RES_401,
         404: config.RES_404,
         422: config.RES_422,
@@ -106,6 +107,11 @@ async def func(
     node = db_client.get_node(jwt.group_id, node_id)
     if not node:
         raise errors.NotFoundError
+
+    if node.label != req.label:
+        root_node = NodesHandler(jwt.group_id).get_root()
+        if root_node.node_id == node_id:
+            raise errors.BadRequestError
 
     node.label = req.label
     node.text = req.text

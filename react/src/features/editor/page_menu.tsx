@@ -66,7 +66,11 @@ function PageMenu(props: {
         >
           エクスポート
         </MenuItem>
-        <MenuItem sx={{ fontSize: "80%" }} onClick={() => openDialog("rename")}>
+        <MenuItem
+          sx={{ fontSize: "80%" }}
+          onClick={() => openDialog("rename")}
+          disabled={props.nodeId === props.tree.node_id}
+        >
           ラベル更新
         </MenuItem>
         <MenuItem
