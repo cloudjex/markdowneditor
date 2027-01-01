@@ -5,7 +5,7 @@ import Sidebar from '@/features/tree/sidebar';
 import type { Tree } from "@/lib/types";
 
 
-function Header(props: { tree?: Tree, nodeId?: string }) {
+function Header(props: { tree?: Tree, nodeId?: string, onOpenSettings?: () => void }) {
   return (
     <AppBar
       position="static"
@@ -26,8 +26,8 @@ function Header(props: { tree?: Tree, nodeId?: string }) {
           cloudjex.com
         </Typography>
 
-        {props.tree && props.nodeId &&
-          <AccountMenu />
+        {props.tree && props.nodeId && props.onOpenSettings &&
+          <AccountMenu onOpenSettings={props.onOpenSettings} />
         }
 
       </Toolbar>
