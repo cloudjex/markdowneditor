@@ -5,20 +5,31 @@ import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import { Box, Button, IconButton, Tooltip } from "@mui/material";
 import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
 import { TreeItem, type TreeItemProps } from "@mui/x-tree-view/TreeItem";
-import { createContext, useContext, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { createContext, type MouseEvent as ReactMouseEvent,useContext, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 
+import type { CurrentEditorNodeRef } from "@/features/editor/use_node_text";
 import CreatePageDialog from "@/features/tree/create_page_dialog";
 import DeletePageDialog from "@/features/tree/delete_page_dialog";
-import { getPath } from '@/lib/tree';
+import MovePageDialog from "@/features/tree/move_page_dialog";
+import NodeMenu from "@/features/tree/node_menu";
+import RenamePageDialog from "@/features/tree/rename_page_dialog";
+import { findNode, getPath } from '@/lib/tree';
 import type { Tree } from '@/lib/types';
 
 
 interface TreeItemActions {
   rootNodeId: string;
+  tree: Tree;
+  currentEditorNodeRef: CurrentEditorNodeRef;
+  openMenuNodeId: string | null;
   /* eslint-disable no-unused-vars */
   onCreate: (nodeId: string) => void;
   onDelete: (nodeId: string) => void;
+  onRename: (nodeId: string, text: string) => void;
+  onMove: (nodeId: string) => void;
+  onMenuOpen: (nodeId: string) => void;
+  onMenuClose: (nodeId: string) => void;
   /* eslint-enable no-unused-vars */
 }
 
@@ -87,6 +98,16 @@ function TreeItemWithActions(props: TreeItemProps) {
                 </IconButton>
               </span>
             </Tooltip>
+            <NodeMenu
+              tree={actions.tree}
+              nodeId={props.itemId}
+              currentEditorNodeRef={actions.currentEditorNodeRef}
+              open={actions.openMenuNodeId === props.itemId}
+              onRename={actions.onRename}
+              onMove={actions.onMove}
+              onMenuOpen={actions.onMenuOpen}
+              onMenuClose={actions.onMenuClose}
+            />
           </Box>
         </Box>
       }
@@ -95,11 +116,16 @@ function TreeItemWithActions(props: TreeItemProps) {
 }
 
 
-function Explorer(props: { tree: Tree, nodeId: string }) {
+function Explorer(props: { tree: Tree, nodeId: string, currentEditorNodeRef: CurrentEditorNodeRef }) {
   const navigate = useNavigate();
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
   const [collapsedForNodeId, setCollapsedForNodeId] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<{ kind: "create" | "delete", nodeId: string } | null>(null);
+  const [openMenuNodeId, setOpenMenuNodeId] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<
+    | { kind: "create" | "delete" | "move", nodeId: string }
+    | { kind: "rename", nodeId: string, text: string }
+    | null
+  >(null);
 
   const parents = getPath(props.tree, props.nodeId).slice(0, -1).map((node) => node.node_id);
   if (collapsedForNodeId !== null && collapsedForNodeId !== props.nodeId) {
@@ -147,8 +173,17 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
 
   const actions: TreeItemActions = {
     rootNodeId: props.tree.node_id,
+    tree: props.tree,
+    currentEditorNodeRef: props.currentEditorNodeRef,
+    openMenuNodeId,
     onCreate: (nodeId) => setDialog({ kind: "create", nodeId }),
     onDelete: (nodeId) => setDialog({ kind: "delete", nodeId }),
+    onRename: (nodeId, text) => setDialog({ kind: "rename", nodeId, text }),
+    onMove: (nodeId) => setDialog({ kind: "move", nodeId }),
+    onMenuOpen: setOpenMenuNodeId,
+    onMenuClose: (nodeId) => {
+      setOpenMenuNodeId((openNodeId) => openNodeId === nodeId ? null : openNodeId);
+    },
   };
 
   return (
@@ -168,6 +203,10 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
             getItemId={getItemId}
             slots={{ item: TreeItemWithActions }}
             onItemClick={(_, nodeId) => {
+              if (openMenuNodeId !== null) {
+                setOpenMenuNodeId(null);
+                return;
+              }
               setCollapsedForNodeId(null);
               navigate(`/node/${nodeId}`);
             }}
@@ -188,6 +227,25 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
         tree={props.tree}
         nodeId={dialog?.nodeId ?? ""}
         currentNodeId={props.nodeId}
+        onClose={() => setDialog(null)}
+      />
+      <RenamePageDialog
+        open={dialog?.kind === "rename"}
+        nodeId={dialog?.nodeId ?? ""}
+        currentLabel={findNode(props.tree, dialog?.nodeId ?? "")?.label ?? ""}
+        text={dialog?.kind === "rename" ? dialog.text : ""}
+        onTextSaved={(nodeId, text) => {
+          const currentNode = props.currentEditorNodeRef.current;
+          if (currentNode.nodeId === nodeId) {
+            currentNode.markSaved?.(nodeId, text);
+          }
+        }}
+        onClose={() => setDialog(null)}
+      />
+      <MovePageDialog
+        open={dialog?.kind === "move"}
+        tree={props.tree}
+        nodeId={dialog?.nodeId ?? ""}
         onClose={() => setDialog(null)}
       />
     </Box>

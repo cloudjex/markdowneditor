@@ -105,4 +105,11 @@ function useNodeText(tree: Tree, nodeId: string) {
   } as const;
 }
 
+export type NodeText = ReturnType<typeof useNodeText>;
+export type CurrentEditorNode = Pick<NodeText, "text" | "isLoaded"> & {
+  nodeId: string;
+  markSaved?: NodeText["markSaved"];
+};
+export type CurrentEditorNodeRef = { current: CurrentEditorNode };
+
 export default useNodeText;

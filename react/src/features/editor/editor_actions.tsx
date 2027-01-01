@@ -1,8 +1,5 @@
 import { Box, Button, Chip, ToggleButton, ToggleButtonGroup } from '@mui/material';
 
-import PageMenu from '@/features/editor/page_menu';
-import type { Tree } from '@/lib/types';
-
 
 const SAVE_STATUS = {
   saved: { label: "保存済み", color: "success" },
@@ -11,15 +8,11 @@ const SAVE_STATUS = {
 } as const;
 
 function EditorHeader(props: {
-  tree: Tree,
-  nodeId: string,
-  text: string,
   isPreview: boolean,
   saveStatus: keyof typeof SAVE_STATUS | null,
   /* eslint-disable no-unused-vars */
   onPreviewChange: (isPreview: boolean) => void,
   onSave: () => void,
-  onTextSaved: (nodeId: string, text: string) => void,
   /* eslint-enable no-unused-vars */
 }) {
   return (
@@ -62,13 +55,6 @@ function EditorHeader(props: {
       >
         保存
       </Button>
-
-      <PageMenu
-        tree={props.tree}
-        nodeId={props.nodeId}
-        text={props.text}
-        onTextSaved={props.onTextSaved}
-      />
     </Box>
   );
 }
