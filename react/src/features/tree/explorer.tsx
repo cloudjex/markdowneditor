@@ -1,3 +1,4 @@
+import UnfoldLessIcon from "@mui/icons-material/UnfoldLess";
 import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import { Box, Button } from "@mui/material";
 import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
@@ -11,52 +12,65 @@ import type { Tree } from '@/lib/types';
 function Explorer(props: { tree: Tree, nodeId: string }) {
   const navigate = useNavigate();
   const [expandedItems, setExpandedItems] = useState<string[]>([]);
+  const [collapsedForNodeId, setCollapsedForNodeId] = useState<string | null>(null);
 
   const parents = getPath(props.tree, props.nodeId).slice(0, -1).map((node) => node.node_id);
-  // keep the selected node visible while preserving manually expanded branches.
-  const displayedExpanded = [
-    ...new Set([props.tree.node_id, ...expandedItems, ...parents]),
-  ];
+  if (collapsedForNodeId !== null && collapsedForNodeId !== props.nodeId) {
+    setCollapsedForNodeId(null);
+  }
+
+  // Keep the selected node visible unless the user has collapsed the entire tree.
+  const displayedExpanded = collapsedForNodeId === props.nodeId
+    ? expandedItems
+    : [...new Set([props.tree.node_id, ...expandedItems, ...parents])];
+
+  const expandableItems: string[] = [];
+  const pending = [props.tree];
+  while (pending.length > 0) {
+    const node = pending.pop();
+    if (!node) {
+      break;
+    }
+
+    if (node.children.length > 0) {
+      expandableItems.push(node.node_id);
+      for (const child of node.children) {
+        pending.push(child);
+      }
+    }
+  }
+  const expandedSet = new Set(displayedExpanded);
+  const allExpanded = expandableItems.length > 0 && expandableItems.every((id) => expandedSet.has(id));
 
   function getItemId(item: Tree) {
     return item.node_id;
   }
 
-  function expandAll() {
-    const expanded: string[] = [];
-    const pending = [props.tree];
-
-    while (pending.length > 0) {
-      const node = pending.pop();
-      if (!node) {
-        break;
-      }
-
-      if (node.children.length > 0) {
-        expanded.push(node.node_id);
-        for (const child of node.children) {
-          pending.push(child);
-        }
-      }
+  function toggleAll() {
+    if (allExpanded) {
+      setCollapsedForNodeId(props.nodeId);
+      setExpandedItems([]);
+    } else {
+      setCollapsedForNodeId(null);
+      setExpandedItems(expandableItems);
     }
-
-    setExpandedItems(expanded);
   }
 
   return (
     <Box>
       <Button
         size="small"
-        startIcon={<UnfoldMoreIcon />}
-        onClick={expandAll}
-        disabled={props.tree.children.length === 0}
+        startIcon={allExpanded ? <UnfoldLessIcon /> : <UnfoldMoreIcon />}
+        onClick={toggleAll}
+        disabled={expandableItems.length === 0}
       >
-        すべて展開
+        {allExpanded ? "すべて閉じる" : "すべて展開"}
       </Button>
       <RichTreeView
         items={[props.tree]}
         getItemId={getItemId}
         onItemClick={(_, nodeId) => {
+          setCollapsedForNodeId(null);
           navigate(`/node/${nodeId}`);
         }}
         selectedItems={props.nodeId}
