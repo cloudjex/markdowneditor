@@ -1,4 +1,5 @@
-import { Box } from "@mui/material";
+import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
+import { Box, Button } from "@mui/material";
 import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
 import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
@@ -21,8 +22,37 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
     return item.node_id;
   }
 
+  function expandAll() {
+    const expanded: string[] = [];
+    const pending = [props.tree];
+
+    while (pending.length > 0) {
+      const node = pending.pop();
+      if (!node) {
+        break;
+      }
+
+      if (node.children.length > 0) {
+        expanded.push(node.node_id);
+        for (const child of node.children) {
+          pending.push(child);
+        }
+      }
+    }
+
+    setExpandedItems(expanded);
+  }
+
   return (
     <Box>
+      <Button
+        size="small"
+        startIcon={<UnfoldMoreIcon />}
+        onClick={expandAll}
+        disabled={props.tree.children.length === 0}
+      >
+        すべて展開
+      </Button>
       <RichTreeView
         items={[props.tree]}
         getItemId={getItemId}
