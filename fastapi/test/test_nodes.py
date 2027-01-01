@@ -176,6 +176,27 @@ class TestPutNodesSuccess:
 
 
 class TestPutNodesFail:
+    @pytest.fixture()
+    def reset_root_node(self, id_token, root_node_id):
+        res = fa_client.get(
+            url=f"/api/nodes/{root_node_id}",
+            headers={"Authorization": id_token},
+        )
+        assert res.status_code == 200
+        res_json = res.json()
+
+        yield res_json["label"], res_json["text"]
+
+        res = fa_client.put(
+            url=f"/api/nodes/{root_node_id}",
+            headers={"Authorization": id_token},
+            json={
+                "label": res_json["label"],
+                "text": res_json["text"],
+            },
+        )
+        assert res.status_code == 200
+
     def test_cannot_rename_root_node(self, id_token, root_node_id, reset_root_node):
         original_label, original_text = reset_root_node
         res = fa_client.put(
