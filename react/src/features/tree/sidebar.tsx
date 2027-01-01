@@ -1,7 +1,8 @@
 import MenuIcon from '@mui/icons-material/Menu';
 import { Box, Container, Drawer, IconButton, Tooltip, Typography } from '@mui/material';
-import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent,useRef, useState } from 'react';
 
+import type { CurrentEditorNodeRef } from '@/features/editor/use_node_text';
 import Explorer from '@/features/tree/explorer';
 import type { Tree } from "@/lib/types";
 
@@ -10,7 +11,7 @@ const MIN_DRAWER_WIDTH = 240;
 const MAX_DRAWER_WIDTH = 480;
 const DRAWER_WIDTH_STEP = 24;
 
-function Sidebar(props: { tree: Tree, nodeId: string }) {
+function Sidebar(props: { tree: Tree, nodeId: string, currentEditorNodeRef: CurrentEditorNodeRef }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerWidth, setDrawerWidth] = useState(300);
   const isResizing = useRef(false);
@@ -87,7 +88,7 @@ function Sidebar(props: { tree: Tree, nodeId: string }) {
             Explorer
           </Typography>
 
-          <Explorer tree={props.tree} nodeId={props.nodeId} />
+          <Explorer tree={props.tree} nodeId={props.nodeId} currentEditorNodeRef={props.currentEditorNodeRef} />
 
         </Container>
         <Box

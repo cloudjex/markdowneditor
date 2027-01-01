@@ -2,11 +2,20 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { AppBar, Box, Button, Toolbar, Tooltip, Typography } from '@mui/material';
 
 import AccountMenu from '@/features/account/account_menu';
+import type { CurrentEditorNodeRef } from '@/features/editor/use_node_text';
 import Sidebar from '@/features/tree/sidebar';
 import type { Tree } from "@/lib/types";
 
 
-function Header(props: { tree?: Tree, nodeId?: string, onOpenSettings?: () => void, showInformation?: boolean }) {
+interface Props {
+  tree?: Tree;
+  nodeId?: string;
+  currentEditorNodeRef?: CurrentEditorNodeRef;
+  onOpenSettings?: () => void;
+  showInformation?: boolean;
+}
+
+function Header(props: Props) {
   return (
     <AppBar
       position="static"
@@ -16,8 +25,8 @@ function Header(props: { tree?: Tree, nodeId?: string, onOpenSettings?: () => vo
     >
       <Toolbar>
 
-        {props.tree && props.nodeId &&
-          <Sidebar tree={props.tree} nodeId={props.nodeId} />
+        {props.tree && props.nodeId && props.currentEditorNodeRef &&
+          <Sidebar tree={props.tree} nodeId={props.nodeId} currentEditorNodeRef={props.currentEditorNodeRef} />
         }
 
         <Typography
