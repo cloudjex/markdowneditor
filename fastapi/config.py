@@ -1,7 +1,11 @@
 import os
 
 # jwt settings
-JWT_KEY = os.environ.get("JWT_KEY", "local.test")
+JWT_KEY = os.environ.get(
+    # get from environment variable if set, otherwise use default key for testing
+    "JWT_KEY",
+    "KeyForTest:0417d0b100d991e854b7ba33f126e2e2d232502f4fb8851c0264b1ac",
+)
 APP_URL = "www.cloudjex.com"
 
 # account lock settings

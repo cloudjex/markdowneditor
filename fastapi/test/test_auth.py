@@ -176,10 +176,7 @@ class TestSignupFail:
 
 class TestSignupVerify:
     @pytest.fixture
-    def unverified_user(self, monkeypatch):
-        monkeypatch.setattr(
-            "routers.auth.SmtpClient.send", lambda *args, **kwargs: None
-        )
+    def unverified_user(self):
         email = f"verify-{uuid4()}@cloudjex.com"
         res = fa_client.post(
             url="/api/signup",
