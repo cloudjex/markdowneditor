@@ -106,13 +106,13 @@ function InformationPage() {
       <Box
         component="main"
         sx={{
-          py: { xs: 3, sm: 5 },
+          py: { xs: 3, sm: 3 },
           background: "linear-gradient(180deg, #edf4ff 0, #f8fafc 320px)",
           minHeight: "100vh",
         }}
       >
         <Container maxWidth="lg">
-          <Box sx={{ mb: { xs: 3, sm: 4 } }}>
+          <Box sx={{ mb: { xs: 3, sm: 3 } }}>
             <Typography component="h1" variant="h4" sx={{ fontWeight: 700, letterSpacing: -0.5 }}>
               Information
             </Typography>
