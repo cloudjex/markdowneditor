@@ -19,13 +19,15 @@ function Explorer(props: { tree: Tree, nodeId: string }) {
     setCollapsedForNodeId(null);
   }
 
-  // Keep the selected node visible unless the user has collapsed the entire tree.
-  const displayedExpanded = collapsedForNodeId === props.nodeId
-    ? expandedItems
-    : [...new Set([props.tree.node_id, ...expandedItems, ...parents])];
+  // Keep the root open, and reveal the selected node unless the user collapsed the tree.
+  const displayedExpanded = [...new Set([
+    props.tree.node_id,
+    ...expandedItems,
+    ...(collapsedForNodeId === props.nodeId ? [] : parents),
+  ])];
 
   const expandableItems: string[] = [];
-  const pending = [props.tree];
+  const pending = [...props.tree.children];
   while (pending.length > 0) {
     const node = pending.pop();
     if (!node) {
