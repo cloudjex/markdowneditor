@@ -63,6 +63,14 @@ class TestNodeLifecycleSuccess:
         new_node = res.json()
         delete_node["node"] = new_node
 
+        res = fa_client.put(
+            url=f"/api/nodes/{new_node['node_id']}",
+            headers={"Authorization": id_token},
+            json={"label": f"{new_node_label} renamed", "text": "test text"},
+        )
+        assert res.status_code == 200
+        assert res.json()["label"] == f"{new_node_label} renamed"
+
         # check node is created
         res = fa_client.get(
             url=f"/api/tree",
@@ -141,11 +149,10 @@ class TestPutNodesSuccess:
         assert res.status_code == 200
 
     def test_update_node_fields(self, id_token, root_node_id, reset_root_node):
-        original_label, original_text = reset_root_node
+        original_label, _ = reset_root_node
         updates = [
             (original_label, "test text"),
             (original_label, ""),
-            (f"{original_label} ver2", original_text),
         ]
 
         # Apply each update and verify the response
@@ -169,6 +176,44 @@ class TestPutNodesSuccess:
 
 
 class TestPutNodesFail:
+    @pytest.fixture()
+    def reset_root_node(self, id_token, root_node_id):
+        res = fa_client.get(
+            url=f"/api/nodes/{root_node_id}",
+            headers={"Authorization": id_token},
+        )
+        assert res.status_code == 200
+        res_json = res.json()
+
+        yield res_json["label"], res_json["text"]
+
+        res = fa_client.put(
+            url=f"/api/nodes/{root_node_id}",
+            headers={"Authorization": id_token},
+            json={
+                "label": res_json["label"],
+                "text": res_json["text"],
+            },
+        )
+        assert res.status_code == 200
+
+    def test_cannot_rename_root_node(self, id_token, root_node_id, reset_root_node):
+        original_label, original_text = reset_root_node
+        res = fa_client.put(
+            url=f"/api/nodes/{root_node_id}",
+            headers={"Authorization": id_token},
+            json={"label": f"{original_label} renamed", "text": "changed"},
+        )
+        assert res.status_code == 400
+
+        res = fa_client.get(
+            url=f"/api/nodes/{root_node_id}",
+            headers={"Authorization": id_token},
+        )
+        assert res.status_code == 200
+        assert res.json()["label"] == original_label
+        assert res.json()["text"] == original_text
+
     def test_with_bad_request(self, id_token):
         res = fa_client.put(
             url="/api/nodes/00000000-0000-0000-0000-000000000000",

@@ -52,6 +52,24 @@ class TestGetGroupsFail:
 
 
 class TestPostGroupsSuccess:
+    def test_new_group_root_uses_group_name(self, user_token, monkeypatch):
+        user = Mock(groups=[])
+        db_client = Mock()
+        db_client.get_user.return_value = user
+        monkeypatch.setattr(groups_router, "db_client", db_client)
+
+        res = fa_client.post(
+            url="/api/groups",
+            headers={"Authorization": user_token},
+            json={"group_name": "Project Alpha"},
+        )
+
+        assert res.status_code == 200
+        root_node = db_client.put_node.call_args.args[0]
+        assert root_node.group_id == res.json()["group_id"]
+        assert root_node.label == "Project Alpha"
+        assert root_node.children_ids == []
+
     @pytest.fixture()
     def delete_group(self, id_token):
         context = {}
